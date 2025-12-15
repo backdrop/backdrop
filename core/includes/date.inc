@@ -1588,6 +1588,7 @@ function date_is_all_day($string1, $string2, $granularity = 'second', $increment
       $min_match = $time1 == '00:00:00'
         || ($hour1 == 0 && $min1 == 0 && $sec1 == 0);
       $max_match = $time2 == '00:00:00'
+      // phpcs:ignore
         || ($hour2 == 23 && in_array($min2, array($max_minutes, 59)) && in_array($sec2, array($max_seconds, 59)))
         || ($hour1 == 0 && $hour2 == 0 && $min1 == 0 && $min2 == 0 && $sec1 == 0 && $sec2 == 0);
       break;
@@ -1622,6 +1623,12 @@ function date_is_all_day($string1, $string2, $granularity = 'second', $increment
 
 /**
  * Helper function to round minutes and seconds to requested value.
+ *
+ * @param BackdropDateTime $date
+ * @param int $increment
+ *   The increment of the date.
+ *
+ * @return BackdropDateTime
  */
 function date_increment_round(&$date, $increment) {
   // Round minutes and seconds, if necessary.
