@@ -21,7 +21,7 @@ class FilterEditorImageDialogTestCase extends BackdropWebTestCase {
       'filter',
       'ckeditor5',
       'image',
-      'filter_formtest',
+      'filter_formtest'
     );
 
     // Create text format using filter default settings.
