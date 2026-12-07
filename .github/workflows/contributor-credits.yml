@@ -1,0 +1,56 @@
+name: Contributor credits
+# Posts a comment on each PR listing the contributors from the PR and its
+# linked backdrop-issues issue, with a suggested commit message containing a
+# "By @..." line and "Co-authored-by:" trailers. The comment is replaced
+# whenever the list changes.
+#
+# Security: pull_request_target and issue_comment run with a write token even
+# for PRs from forks, so this workflow must never check out or run PR code. It
+# checks out only the base branch's .github/misc directory and reads the PR
+# through the API.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+    branches: [1.*]
+  issue_comment:
+    types: [created, deleted]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request number'
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: contributor-credits-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  credits:
+    name: Update contributor credits
+    runs-on: ubuntu-latest
+    # On issue_comment, run only for PR comments from people (comments made by
+    # this workflow use GITHUB_TOKEN and do not trigger new runs anyway).
+    if: >-
+      github.repository == 'backdrop/backdrop' &&
+      (github.event_name != 'issue_comment' ||
+        (github.event.issue.pull_request && github.event.comment.user.type != 'Bot'))
+    steps:
+      - name: Checkout credit script from base branch
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/misc
+          persist-credentials: false
+
+      - name: Build and post credits
+        uses: actions/github-script@v8
+        env:
+          PR_NUMBER: ${{ inputs.pr }}
+        with:
+          script: |
+            const run = require('./.github/misc/contributor-credits.js');
+            await run({ github, context, core, prNumber: Number(process.env.PR_NUMBER) || 0 });
