@@ -16,18 +16,15 @@ function field_group_requirements($phase) {
     list($extras_module, $extras_enabled, $extra_entities) = _field_group_extra_status();
     if ($extras_enabled && !$extras_module) {
 
-      // Construct the HTML for our nested list of entity types and the links to
-      // manage them.
-      $extra_entities_list = '<ul>';
-      foreach ($extra_entities as $entity_type_label => $details) {
-        $extra_entities_list .= '<li>' . $entity_type_label;
-        $extra_entities_list .= '<ul>';
-        foreach ($extra_entities[$entity_type_label] as $bundle => $admin_link) {
-          $extra_entities_list .= '<li>' . $admin_link . '</li>';
-        }
-        $extra_entities_list .= '</ul></li>';
+      // Construct a nested list of entity types and the links to manage them.
+      $items = array();
+      foreach ($extra_entities as $entity_type_label => $bundle_links) {
+        $items[] = array(
+          'data' => check_plain($entity_type_label),
+          'children' => array_values($bundle_links),
+        );
       }
-      $extra_entities_list .= '</ul>';
+      $extra_entities_list = theme('item_list', array('items' => $items));
 
       if ($extras_module === FALSE) {
         // Module not found.
@@ -95,7 +92,7 @@ function _field_group_extra_status() {
       $entity_info = entity_get_info($config->get('entity_type'));
       $bundle = $config->get('bundle');
       $label = $entity_info['bundles'][$bundle]['label'];
-      $display_label = $label;
+      $display_label = check_plain($label);
       // Is there a configuration path for this bundle? If so, display a link instead
       // of just the name.
       $admin_path = isset($entity_info['bundles'][$bundle]['admin']['real path']) ? $entity_info['bundles'][$bundle]['admin']['real path'] : $entity_info['bundles'][$bundle]['admin']['path'] ?? '';
