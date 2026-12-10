@@ -1,0 +1,40 @@
+name: Link issue
+# Rewrites issue references in a PR description, such as "Fixes #1234" or
+# "Issue 1234", to the full backdrop/backdrop-issues URL so GitHub links the
+# PR to the issue. Adds "Fixes <URL>" when only the title names the issue.
+#
+# Security: pull_request_target runs with a write token even for PRs from
+# forks, so this workflow must never check out or run PR code. It checks out
+# only the base branch's .github/misc directory and edits the PR through the
+# API. Edits made with GITHUB_TOKEN do not trigger this workflow again.
+on:
+  pull_request_target:
+    types: [opened, reopened, edited]
+    branches: [1.*]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: link-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  link:
+    name: Link PR to its issue
+    runs-on: ubuntu-latest
+    if: github.repository == 'backdrop/backdrop'
+    steps:
+      - name: Checkout script from base branch
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/misc
+          persist-credentials: false
+
+      - name: Link issue in PR description
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const run = require('./.github/misc/link-issue.js');
+            await run({ github, context, core });
