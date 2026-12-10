@@ -74,7 +74,7 @@ Backdrop.behaviors.menuToggles = {
       // Collapse mobile menu before navigating to a different page.
       $(window).on('pagehide', function() {
         if ($menuToggleState[0].checked) {
-          $menuToggleState[0].trigger('click');
+          $menuToggleState[0].click();
         }
       });
     });
