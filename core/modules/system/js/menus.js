@@ -71,8 +71,8 @@ Backdrop.behaviors.menuToggles = {
           $menu.show().slideUp(250, function() { $menu.css('display', ''); });
         }
       });
-      // Hide mobile menu beforeunload.
-      $(window).on('beforeunload unload', function() {
+      // Collapse mobile menu before navigating to a different page.
+      $(window).on('pagehide', function() {
         if ($menuToggleState[0].checked) {
           $menuToggleState[0].click();
         }
