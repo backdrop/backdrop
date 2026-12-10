@@ -2072,7 +2072,7 @@ class CommentActionsTestCase extends CommentHelperCase {
 /**
  * Tests that the comment hostname is set correctly on save.
  */
-class CommentSaveTestCase extends CommentHelperCase {
+class CommentHostnameTestCase extends CommentHelperCase {
   /**
    * Tests that an explicitly set hostname is preserved on save.
    */
