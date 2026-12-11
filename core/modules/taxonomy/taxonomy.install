@@ -441,9 +441,8 @@ function taxonomy_update_1011() {
     'not null' => TRUE,
     'description' => 'Tempid.',
   ), array(
-      'unique keys' => array('tempid' => array('tempid')),
-    )
-  );
+    'unique keys' => array('tempid' => array('tempid')),
+  ));
 
   db_drop_primary_key('taxonomy_index');
   db_add_primary_key('taxonomy_index', array('nid', 'tid', 'tempid'));
