@@ -147,9 +147,9 @@ function taxonomy_schema() {
         'default'=> 0,
       ),
     ),
+    'primary key' => array('nid', 'tid'),
     'indexes' => array(
       'term_node' => array('tid', 'sticky', 'created'),
-      'nid' => array('nid'),
     ),
     'foreign keys' => array(
       'tracked_node' => array(
@@ -426,6 +426,38 @@ function taxonomy_update_1010() {
     }
     $config->save();
   }
+}
+
+/**
+ * Add primary key and drop nid key.
+ */
+function taxonomy_update_1011() {
+  if (db_index_exists('taxonomy_index', 'nid')) {
+    db_drop_index('taxonomy_index', 'nid');
+  }
+
+  db_add_field('taxonomy_index', 'tempid', array(
+    'type' => 'serial',
+    'not null' => TRUE,
+    'description' => 'Tempid.',
+  ), array(
+      'unique keys' => array('tempid' => array('tempid')),
+    )
+  );
+
+  db_drop_primary_key('taxonomy_index');
+  db_add_primary_key('taxonomy_index', array('nid', 'tid', 'tempid'));
+  db_add_index('taxonomy_index', 'temp_id_index', array('tempid'));
+  db_query("DELETE t1
+    FROM {taxonomy_index} AS t1
+    INNER JOIN {taxonomy_index} AS t2
+      ON t1.nid = t2.nid AND t1.tid = t2.tid
+    WHERE t1.tempid > t2.tempid");
+
+  db_drop_index('taxonomy_index', 'temp_id_index');
+  db_drop_primary_key('taxonomy_index');
+  db_drop_field('taxonomy_index', 'tempid');
+  db_add_primary_key('taxonomy_index', array('nid', 'tid'));
 }
 
 /**
