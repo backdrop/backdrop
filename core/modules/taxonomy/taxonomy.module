@@ -2104,18 +2104,14 @@ function taxonomy_build_node_index(Node $node) {
     }
     // Insert index entries for all the node's terms.
     if (!empty($tid_all)) {
-      $query = db_insert('taxonomy_index')->fields(array('nid', 'tid', 'sticky', 'created'));
       foreach ($tid_all as $tid) {
         if (!empty($tid)) {
-          $query->values(array(
-            'nid' => $node->nid,
-            'tid' => $tid,
-            'sticky' => $sticky,
-            'created' => $node->created,
-          ));
+          db_merge('taxonomy_index')
+            ->key(array('nid' => $node->nid, 'tid' => $tid))
+            ->fields(array('sticky' => $sticky, 'created' => $node->created))
+            ->execute();
         }
       }
-      $query->execute();
     }
   }
 }

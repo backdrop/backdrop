@@ -1344,6 +1344,168 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
   }
 
   /**
+   * Tests that the taxonomy index schema declares the expected primary key.
+   */
+  public function testTaxonomyIndexSchema() {
+    $schema = backdrop_get_schema_unprocessed('taxonomy', 'taxonomy_index');
+    $this->assertEqual(
+      array('nid', 'tid'),
+      $schema['primary key'],
+      'The taxonomy index has a composite primary key on nid and tid.'
+    );
+    $this->assertFalse(
+      isset($schema['indexes']['nid']),
+      'The redundant nid index is not declared.'
+    );
+  }
+
+  /**
+   * Tests that the schema update removes duplicate node/term relationships.
+   */
+  public function testTaxonomyIndexPrimaryKeyUpdate() {
+    // Re-create the previous schema so duplicate relationships can be
+    // inserted as they may exist on older Backdrop installations.
+    db_drop_primary_key('taxonomy_index');
+    db_add_index('taxonomy_index', 'nid', array('nid'));
+
+    // Insert two duplicate node/term relationships.
+    db_insert('taxonomy_index')
+      ->fields(array('nid', 'tid', 'sticky', 'created'))
+      ->values(array(
+        'nid' => 987654, 'tid' => 987654, 'sticky' => 0, 'created' => 100,
+      ))
+      ->values(array(
+        'nid' => 987654, 'tid' => 987654, 'sticky' => 1, 'created' => 200,
+      ))
+      ->values(array(
+        'nid' => 987655, 'tid' => 987655, 'sticky' => 0, 'created' => 300,
+      ))
+      ->values(array(
+        'nid' => 987655, 'tid' => 987655, 'sticky' => 1, 'created' => 400,
+      ))
+      ->execute();
+
+    taxonomy_update_1011();
+
+    // Each relationship should now have exactly one row.
+    $count = db_query(
+      'SELECT COUNT(*) FROM {taxonomy_index} WHERE nid = :nid AND tid = :tid',
+      array(
+        ':nid' => 987654,
+        ':tid' => 987654,
+      )
+    )->fetchField();
+    $this->assertEqual(
+      1, $count,
+      'The first duplicate node/term relationship is reduced to one row.'
+    );
+
+    $count = db_query(
+      'SELECT COUNT(*) FROM {taxonomy_index} WHERE nid = :nid AND tid = :tid',
+      array(
+        ':nid' => 987655,
+        ':tid' => 987655,
+      )
+    )->fetchField();
+    $this->assertEqual(
+      1, $count,
+      'The second duplicate node/term relationship is reduced to one row.'
+    );
+
+    $this->assertFalse(
+      db_field_exists('taxonomy_index', 'tempid'),
+      'The temporary serial field is removed.'
+    );
+    $this->assertFalse(
+      db_index_exists('taxonomy_index', 'nid'),
+      'The redundant nid index is removed.'
+    );
+
+    // A second row with the same relationship must now be rejected.
+    $duplicate_rejected = FALSE;
+    try {
+      db_insert('taxonomy_index')
+        ->fields(array('nid', 'tid', 'sticky', 'created'))
+        ->values(array(
+          'nid' => 987654, 'tid' => 987654, 'sticky' => 0, 'created' => 100,
+        ))
+        ->execute();
+    }
+    catch (Exception $e) {
+      $duplicate_rejected = TRUE;
+    }
+    $this->assertTrue(
+      $duplicate_rejected,
+      'The primary key prevents duplicate node/term relationships.'
+    );
+  }
+
+  /**
+   * Tests that repeated taxonomy indexing updates the existing row.
+   */
+  public function testTaxonomyBuildNodeIndexMerge() {
+    $term = $this->createTerm($this->vocabulary);
+    $node = $this->backdropCreateNode(array(
+      'type' => 'post',
+      'status' => 1,
+      'sticky' => 0,
+      'created' => 100,
+      $this->field_name_1 => array(
+        LANGUAGE_NONE => array(
+          array('tid' => $term->tid),
+        ),
+      ),
+    ));
+
+    // Building the index a second time must update rather than insert a
+    // duplicate relationship.
+    taxonomy_build_node_index($node);
+    $count = db_query(
+      'SELECT COUNT(*) FROM {taxonomy_index} WHERE nid = :nid AND tid = :tid',
+      array(
+        ':nid' => $node->nid,
+        ':tid' => $term->tid,
+      )
+    )->fetchField();
+    $this->assertEqual(
+      1, $count,
+      'Repeated indexing leaves one node/term relationship.'
+    );
+
+    // Existing index values should be updated by the merge.
+    $node->sticky = 1;
+    $node->created = 200;
+    taxonomy_build_node_index($node);
+    $row = db_query(
+      'SELECT sticky, created FROM {taxonomy_index} WHERE nid = :nid AND tid = :tid',
+      array(
+        ':nid' => $node->nid,
+        ':tid' => $term->tid,
+      )
+    )->fetchObject();
+    $this->assertEqual(
+      1, $row->sticky,
+      'The existing index row is updated with the current sticky value.'
+    );
+    $this->assertEqual(
+      200, $row->created,
+      'The existing index row is updated with the current created value.'
+    );
+
+    // Empty term IDs must continue to be ignored.
+    $node->{$this->field_name_1}[LANGUAGE_NONE][] = array('tid' => 0);
+    taxonomy_build_node_index($node);
+    $count = db_query(
+      'SELECT COUNT(*) FROM {taxonomy_index} WHERE nid = :nid AND tid = 0',
+      array(':nid' => $node->nid)
+    )->fetchField();
+    $this->assertEqual(
+      0, $count,
+      'An empty term ID is not added to the taxonomy index.'
+    );
+  }
+
+  /**
    * Tests that there is a link to the parent term on the child term page.
    */
   function testTaxonomyTermHierarchyBreadcrumbs() {
