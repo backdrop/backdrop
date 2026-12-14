@@ -1834,18 +1834,6 @@ function node_menu() {
     'weight' => -20,
   );
 
-  $items['rss.xml'] = array(
-    'title' => 'RSS feed',
-    'page callback' => 'node_feed',
-    'access arguments' => array('access content'),
-    // Prevent Layout from affecting our markup by specifying delivery callback.
-    'delivery callback' => 'backdrop_deliver_html_page',
-    'type' => MENU_CALLBACK,
-    // Pass a FALSE and array argument to ensure that additional path components
-    // are not passed to node_feed().
-    'page arguments' => array(FALSE, array()),
-  );
-
   // @todo Remove this loop when we have a 'description callback' property.
   // Resets the internal static cache of _node_types_build() and forces a
   // rebuild of the node type information.
