@@ -3010,9 +3010,6 @@ class LayoutUpgradePathTest extends UpgradePathTestCase {
       'l-sidebar-first' => array(
         'block-search-form',
       ),
-      'l-triptych-middle' => array(
-        'block-node-syndicate',
-      ),
       'l-footer-first-column' => array(
         'block-system-main-menu',
       ),
