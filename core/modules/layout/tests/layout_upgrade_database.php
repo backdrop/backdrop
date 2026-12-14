@@ -13,16 +13,6 @@
 // Note that the search block is already positioned in the sidebar_first.
 db_update('block')
   ->fields(array(
-    'region' => 'triptych_middle',
-    'status' => '1',
-  ))
-  ->condition('module', 'node')
-  ->condition('delta', 'syndicate')
-  ->condition('theme', 'bartik')
-  ->execute();
-
-db_update('block')
-  ->fields(array(
     'region' => 'triptych_last',
     'status' => '1',
     'visibility' => '1',
