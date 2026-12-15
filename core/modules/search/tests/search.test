@@ -664,6 +664,25 @@ class SearchExactTestCase extends BackdropWebTestCase {
     $this->assertLinkByHref('page=3', 0, '4th page link is found for keyword search.');
     $this->assertNoLinkByHref('page=4', '5th page link is not found for keyword search.');
 
+    // Verify that result numbering continues on the next page without
+    // assuming a particular number of results per page.
+    $first_page_start = $this->xpath('//ol[contains(@class, "search-results")]/@start');
+    $this->assertEqual((string) $first_page_start[0], '1', 'Search results on the first page start at 1.');
+    $first_page_count = count($this->xpath('//ol[contains(@class, "search-results")]/li'));
+
+    $this->backdropGet('search/node', array(
+      'query' => array(
+        'keys' => 'love pizza',
+        'page' => 1,
+      ),
+    ));
+    $second_page_start = $this->xpath('//ol[contains(@class, "search-results")]/@start');
+    $this->assertEqual(
+      (string) $second_page_start[0],
+      (string) ($first_page_count + 1),
+      'Search result numbering continues on the second page.'
+    );
+
     // Test that the correct number of pager links are found for exact phrase search.
     $edit = array('keys' => '"love pizza"');
     $this->backdropPost('search/node', $edit, t('Search'));
@@ -707,6 +726,7 @@ class SearchCommentTestCase extends BackdropWebTestCase {
       'type' => 'post',
       'name' => 'Post',
       'settings' => array(
+        'comment_enabled' => TRUE,
         'comment_default' => COMMENT_NODE_OPEN,
         'comment_preview' => BACKDROP_OPTIONAL,
         'comment_title_options' => COMMENT_TITLE_CUSTOM,
@@ -1745,6 +1765,7 @@ class SearchTokenizerTestCase extends BackdropWebTestCase {
     // the Unicode tables.
 
     // Beginnings of the character ranges.
+    // cspell:disable
     $starts = array(
       'CJK unified' => 0x4e00,
       'CJK Ext A' => 0x3400,
@@ -1791,6 +1812,7 @@ class SearchTokenizerTestCase extends BackdropWebTestCase {
       'Lisu' => 0xa4fd,
       'Yi' => 0xa48f,
     );
+    // cspell:enable
 
     // Generate characters consisting of starts, midpoints, and ends.
     $chars = array();
@@ -2031,7 +2053,7 @@ class SearchNodeAccessTest extends BackdropWebTestCase {
    */
   function testPhraseSearchPunctuation() {
     $node = $this->backdropCreateNode(array('body' => array(LANGUAGE_NONE => array(array('value' => "The bunny's ears were fuzzy.")))));
-    $node2 = $this->backdropCreateNode(array('body' => array(LANGUAGE_NONE => array(array('value' => 'Dignissim Aliquam &amp; Quieligo meus natu quae quia te. Damnum&copy; erat&mdash; neo pneum. Facilisi feugiat ibidem ratis.')))));
+    $node2 = $this->backdropCreateNode(array('body' => array(LANGUAGE_NONE => array(array('value' => 'Dignissim Aliquam &amp; Quieligo natu quae quia te. Damnum&copy; erat&mdash; neo pneum. Facilisi feugiat ibidem ratis.')))));
 
     // Update the search index.
     module_invoke_all('update_index');
