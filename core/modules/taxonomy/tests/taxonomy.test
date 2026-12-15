@@ -1413,7 +1413,7 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
     );
 
     $this->assertFalse(
-      db_field_exists('taxonomy_index', 'tempid'),
+      db_field_exists('taxonomy_index', 'temp_id'),
       'The temporary serial field is removed.'
     );
     $this->assertFalse(
