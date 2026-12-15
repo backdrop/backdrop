@@ -3940,7 +3940,7 @@ function system_update_1107() {
 }
 
 /**
- * Add a setting to enable or disable the default rss.xml feed.
+ * Add a setting to explicitly enable the default rss.xml feed.
  */
 function system_update_1108() {
   $config = config('system.core');
