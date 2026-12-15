@@ -64,6 +64,12 @@ description = Test actions provided by the comment module.
 group = Comment
 file = comment.test
 
+[CommentSaveTestCase]
+name = Comment save
+description = Test saving comments.
+group = Comment
+file = comment.test
+
 [CommentFieldsTest]
 name = Comment fields
 description = Tests fields on comments.
