@@ -3940,6 +3940,17 @@ function system_update_1107() {
 }
 
 /**
+ * Add a setting to enable or disable the default rss.xml feed.
+ */
+function system_update_1108() {
+  $config = config('system.core');
+  if ($config->get('rss_xml_enabled') === NULL) {
+    $config->set('rss_xml_enabled', TRUE);
+    $config->save();
+  }
+}
+
+/**
  * @} End of "defgroup updates-7.x-to-1.x"
  * The next series of updates should start at 2000.
  */
