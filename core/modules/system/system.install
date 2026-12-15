@@ -3948,6 +3948,7 @@ function system_update_1108() {
     $config->set('rss_xml_enabled', TRUE);
     $config->save();
   }
+  state_set('menu_rebuild_needed', TRUE);
 }
 
 /**
