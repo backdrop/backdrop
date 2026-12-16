@@ -464,7 +464,7 @@ function taxonomy_update_1011() {
   db_drop_field('taxonomy_index', 'temp_id');
 
   // Add back the nid index and add a primary key.
-  db_add_index('taxonomy_index', 'nid');
+  db_add_index('taxonomy_index', 'nid', array('nid'));
   db_add_primary_key('taxonomy_index', array('nid', 'tid'));
 }
 
