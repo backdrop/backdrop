@@ -1364,6 +1364,8 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
    *
    * This is a copy of the update hook implementation, allowing the test
    * to run independently of the update hook's name and number.
+   *
+   * @see taxonomy_update_1011()
    */
   private function updateTaxonomyIndexPrimaryKey() {
     if (db_index_exists('taxonomy_index', 'nid')) {
