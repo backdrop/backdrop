@@ -75,7 +75,7 @@ class LayoutStyleDynamic extends LayoutStyle {
         '#default_value' => $title_tag,
         '#disabled' => $title_tag_disabled,
         '#weight' => 2,
-        '#prefix' => '<div id="title-tag-wrapper"',
+        '#prefix' => '<div id="title-tag-wrapper">',
         '#suffix' => '</div>',
       );
       $form['title_classes'] = array(
@@ -121,7 +121,7 @@ class LayoutStyleDynamic extends LayoutStyle {
         $form['style']['style_settings']['title_tag']['#value'] = 'summary';
         $form_state['values']['style_settings']['title_tag'] = 'summary';
 
-        backdrop_set_message(t('The Heading level has been set to <em>SUMMARY</em> so that it matches the <em>DETAILS</em> Wrapper tag.'));
+        backdrop_set_message(t('The Heading level has been set to SUMMARY so that it matches the DETAILS Wrapper tag.'));
       }
     }
     return $form['style']['style_settings']['title_tag'];
@@ -140,10 +140,10 @@ class LayoutStyleDynamic extends LayoutStyle {
     }
 
     if ($values['style_settings']['wrapper_tag'] == 'details' && $values['style_settings']['title_tag'] != 'summary') {
-      form_set_error('style_settings[title_tag]', t('The <em>DETAILS</em> Wrapper tag requires that the Heading level use the <em>SUMMARY</em> Heading level.'));
+      form_set_error('style_settings[title_tag]', t('The DETAILS Wrapper tag requires that the Heading level use the SUMMARY Heading level.'));
     }
     if ($values['style_settings']['wrapper_tag'] != 'details' && $values['style_settings']['title_tag'] == 'summary') {
-      form_set_error('style_settings[title_tag]', t('Only use the use the <em>SUMMARY</em> Heading level with the <em>DETAILS</em> Wrapper tag.'));
+      form_set_error('style_settings[title_tag]', t('Only use the SUMMARY Heading level with the DETAILS Wrapper tag.'));
     }
   }
 }
