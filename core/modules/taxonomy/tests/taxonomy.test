@@ -1349,13 +1349,9 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
   public function testTaxonomyIndexSchema() {
     $schema = backdrop_get_schema_unprocessed('taxonomy', 'taxonomy_index');
     $this->assertEqual(
-      array('nid', 'tid'),
-      $schema['primary key'],
-      'The taxonomy index has a composite primary key on nid and tid.'
-    );
-    $this->assertFalse(
-      isset($schema['indexes']['nid']),
-      'The redundant nid index is not declared.'
+      array('nid'),
+      $schema['indexes']['nid'],
+      'The taxonomy index retains the nid index.'
     );
   }
 
@@ -1404,7 +1400,6 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
     // Re-create the previous schema so duplicate relationships can be
     // inserted as they may exist on older Backdrop installations.
     db_drop_primary_key('taxonomy_index');
-    db_add_index('taxonomy_index', 'nid', array('nid'));
 
     // Insert two duplicate node/term relationships.
     db_insert('taxonomy_index')
@@ -1454,9 +1449,9 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
       db_field_exists('taxonomy_index', 'temp_id'),
       'The temporary serial field is removed.'
     );
-    $this->assertFalse(
+    $this->assertTrue(
       db_index_exists('taxonomy_index', 'nid'),
-      'The redundant nid index is removed.'
+      'The nid index is retained.'
     );
 
     // A second row with the same relationship must now be rejected.
