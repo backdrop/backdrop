@@ -232,5 +232,13 @@ function layout_layout_style_info() {
     'template' => 'templates/block-dynamic',
     'file' => 'layout.theme.inc',
   );
+  $info['collapsible'] = array(
+    'title' => t('Collapsible'),
+    'description' => t('Collapsible block rendering style.'),
+    'block theme' => 'block_collapsible',
+    'class' => 'LayoutStyleCollapsible',
+    'template' => 'templates/block-collapsible',
+    'file' => 'layout.theme.inc',
+  );
   return $info;
 }

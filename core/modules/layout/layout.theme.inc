@@ -611,3 +611,55 @@ function template_preprocess_block_dynamic(&$variables) {
     $variables['content_attributes']['class'] = $content_classes;
   }
 }
+
+/**
+ * Prepares variables for block-collapsible templates.
+ */
+function template_preprocess_block_collapsible(&$variables) {
+  // Re-use all the preprocessing provided by the default block template.
+  template_preprocess_block($variables);
+
+  // Assign context links to a prefix to the details element so they are visible
+  // when details are collapsed.
+  if (module_exists('contextual') && user_access('access contextual links')) {
+    $variables['inner_prefix'] = $variables['title_prefix'];
+  }
+
+  $block = $variables['block'];
+  $style = $block->style;
+
+  $variables['inner_attributes'] = array();
+  if (!empty($style->settings['open'])) {
+    $variables['inner_attributes']['open'] = TRUE;
+  }
+  if (!empty($style->settings['inner_name'])) {
+    $variables['inner_attributes']['name'] = backdrop_html_class($style->settings['inner_name']);
+  }
+
+  // Add the inner wrapper tag. Classes are set in template_preprocess_block().
+  $variables['inner_tag'] = 'details';
+
+  // Add title tag and classes.
+  $title_classes = explode(' ', $style->settings['title_classes']);
+  foreach ($title_classes as $n => $class) {
+    $title_classes[$n] = backdrop_clean_css_identifier($class, array());
+  }
+  $title_classes = array_filter($title_classes);
+  $variables['title_tag'] = 'summary';
+  $variables['title_attributes'] = array();
+  if (!empty($title_classes)) {
+    $variables['title_attributes']['class'] = $title_classes;
+  }
+
+  // Add content tag and classes.
+  $content_classes = explode(' ', $style->settings['content_classes']);
+  foreach ($content_classes as $n => $class) {
+    $content_classes[$n] = backdrop_clean_css_identifier($class, array());
+  }
+  $content_classes = array_filter($content_classes);
+  $variables['content_tag'] = 'div';
+  $variables['content_attributes'] = array();
+  if (!empty($content_classes)) {
+    $variables['content_attributes']['class'] = $content_classes;
+  }
+}
