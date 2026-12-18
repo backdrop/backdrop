@@ -149,8 +149,8 @@ function taxonomy_schema() {
     ),
     'primary key' => array('nid', 'tid'),
     'indexes' => array(
-      'nid' => array('nid'),
       'term_node' => array('tid', 'sticky', 'created'),
+      'nid' => array('nid'),
     ),
     'foreign keys' => array(
       'tracked_node' => array(
