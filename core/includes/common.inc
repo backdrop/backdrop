@@ -254,11 +254,16 @@ function backdrop_get_logo_info() {
 
     if ($site_config->get('site_logo_theme')) {
       global $theme;
+      $logo_extensions = array('png', 'svg', 'webp');
       $theme_data = list_themes();
       $theme_object = $theme_data[$theme];
-      $logo = dirname($theme_object->filename) . '/logo.png';
-      if (file_exists($logo)) {
-        $info['path'] = $logo;
+      $theme_path = dirname($theme_object->filename);
+      foreach ($logo_extensions as $extension) {
+        $logo_path = $theme_path . '/logo.' . $extension;
+        if (file_exists($logo_path)) {
+          $info['path'] = $logo_path;
+          break;
+        }
       }
     }
     elseif ($site_config->get('site_logo_path')) {
