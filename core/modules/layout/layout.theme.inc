@@ -657,7 +657,7 @@ function template_preprocess_block_collapsible(&$variables) {
     $content_classes[$n] = backdrop_clean_css_identifier($class, array());
   }
   $content_classes = array_filter($content_classes);
-  $variables['content_tag'] = 'div';
+  $variables['content_tag'] = $style->settings['content_tag'];
   $variables['content_attributes'] = array();
   if (!empty($content_classes)) {
     $variables['content_attributes']['class'] = $content_classes;
