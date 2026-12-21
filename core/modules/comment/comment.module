@@ -790,6 +790,7 @@ function comment_node_page_additions(Node $node) {
         comment_prepare_thread($comments);
         $build = comment_view_multiple($comments, $node);
         $build['pager']['#theme'] = 'pager';
+        $build['pager']['#fragment'] = 'comments';
         $additions['comments'] = $build;
       }
       elseif ($node->comment_count > 0) {
@@ -1040,11 +1041,17 @@ function comment_links(Comment $comment, Node $node) {
       );
     }
     if (Comment::createAccess()) {
+      $node_type = node_type_get_type($node->type);
       $links['comment-reply'] = array(
         'title' => t('reply'),
         'href'  => "comment/reply/$comment->nid/$comment->cid",
         'html'  => TRUE,
       );
+      // When the comment form is on a separate page, anchor the reply link
+      // to #comment-form so the user lands directly at the form.
+      if ($node_type->settings['comment_form_location'] == COMMENT_FORM_SEPARATE_PAGE) {
+        $links['comment-reply']['fragment'] = 'comment-form';
+      }
     }
     if ($comment->status == COMMENT_NOT_PUBLISHED && $comment->access('approve')) {
       $links['comment-approve'] = array(
@@ -1497,6 +1504,43 @@ function comment_node_search_result(Node $node) {
 }
 
 /**
+ * Implements hook_query_TAG_alter().
+ *
+ * Lists of comments (such as at admin/content/comment) are always tied to
+ * queries that use the "node_access" tag, since the comments are shown on
+ * node paths. Alter node access queries to hide comments when they are disabled
+ * at the node type level.
+ */
+function comment_query_node_access_alter(QueryAlterableInterface $query) {
+  $comment_alias = FALSE;
+  $node_alias = FALSE;
+
+  foreach ($query->getTables() as $alias => $table) {
+    if ($table['table'] == 'comment') {
+      $comment_alias = $alias;
+    }
+    elseif ($table['table'] == 'node') {
+      $node_alias = $alias;
+    }
+  }
+
+  if ($comment_alias && $node_alias) {
+    $node_types = node_type_get_types();
+
+    $excluded_content_types = array();
+    foreach ($node_types as $type_name => $node_type) {
+      if (empty($node_type->settings['comment_enabled'])) {
+        $excluded_content_types[] = $type_name;
+      }
+    }
+
+    if ($excluded_content_types) {
+      $query->condition($node_alias . '.type', array($excluded_content_types), 'NOT IN');
+    }
+  }
+}
+
+/**
  * Implements hook_user_cancel().
  */
 function comment_user_cancel($edit, $account, $method) {
@@ -1879,7 +1923,7 @@ function comment_form($form, &$form_state, $comment) {
       '#type' => 'textfield',
       '#title' => t('Authored by'),
       '#default_value' => $author,
-      '#maxlength' => 60,
+      '#maxlength' => USERNAME_MAX_LENGTH,
       '#size' => 30,
       '#description' => t('Leave blank for %anonymous.', array('%anonymous' => config_get_translated('system.core', 'anonymous'))),
       '#autocomplete_path' => 'user/autocomplete',
@@ -1902,7 +1946,7 @@ function comment_form($form, &$form_state, $comment) {
       '#title' => t('Your name'),
       '#default_value' => $author,
       '#required' => (!$user->uid && $anonymous_contact == COMMENT_ANONYMOUS_MUST_CONTACT),
-      '#maxlength' => 60,
+      '#maxlength' => USERNAME_MAX_LENGTH,
       '#size' => 30,
     );
   }
@@ -2357,11 +2401,15 @@ function comment_action_info() {
       'label' => t('Publish comment'),
       'type' => 'comment',
       'callback' => 'comment_publish_action',
+      'access callback' => 'user_access',
+      'access arguments' => array('administer comments'),
     ),
     'comment_unpublish_action' => array(
       'label' => t('Unpublish comment'),
       'type' => 'comment',
       'callback' => 'comment_unpublish_action',
+      'access callback' => 'user_access',
+      'access arguments' => array('administer comments'),
     ),
   );
 }
