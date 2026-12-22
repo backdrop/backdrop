@@ -26,12 +26,11 @@
  */
 ?>
 <div class="<?php print implode(' ', $classes); ?>"<?php print backdrop_attributes($attributes); ?>>
-<?php print render($inner_prefix); ?>
+<?php print render($title_prefix); ?>
 <?php if ($inner_tag): ?>
   <<?php print $inner_tag; ?><?php print backdrop_attributes($inner_attributes); ?>>
 <?php endif; ?>
 
-<?php print render($title_prefix); ?>
 <?php if ($title): ?>
   <<?php print $title_tag; ?><?php print backdrop_attributes($title_attributes); ?>><?php print $title; ?></<?php print $title_tag; ?>>
 <?php endif; ?>

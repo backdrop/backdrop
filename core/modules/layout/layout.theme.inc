@@ -619,12 +619,6 @@ function template_preprocess_block_collapsible(&$variables) {
   // Re-use all the preprocessing provided by the default block template.
   template_preprocess_block($variables);
 
-  // Assign context links to a prefix to the details element so they are visible
-  // when details are collapsed.
-  if (module_exists('contextual') && user_access('access contextual links')) {
-    $variables['inner_prefix'] = $variables['title_prefix'];
-  }
-
   $block = $variables['block'];
   $style = $block->style;
 
