@@ -2489,10 +2489,19 @@ function system_file_presave(File $file) {
   // transliterated version will still be used in the file URI, which is the
   // only place where it matters.)
   $config = config('system.core');
-  if (!empty($_FILES['files']['name']) && $config->get('file_transliterate_uploads') && !$config->get('file_transliterate_uploads_display_name')) {
-    $key = array_search($file->filename, $_FILES['files']['name']);
-    if ($key !== FALSE && isset($_FILES['files']['orig_name'][$key])) {
-      $file->filename = $_FILES['files']['orig_name'][$key];
+  if (!empty($_FILES['files']['name']) && $config->get('file_transliterate_uploads')
+    && !$config->get('file_transliterate_uploads_display_name')) {
+    foreach ($_FILES['files']['name'] as $field => $names) {
+      $names = (array) $names;
+      $orig_name = array();
+      if (isset($_FILES['files']['orig_name'][$field])) {
+        $orig_name = (array) $_FILES['files']['orig_name'][$field];
+      }
+      $key = array_search($file->filename, $names, TRUE);
+      if ($key !== FALSE && isset($orig_name[$key])) {
+        $file->filename = $orig_name[$key];
+        return;
+      }
     }
   }
 }

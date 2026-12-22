@@ -1172,6 +1172,46 @@ class FileFieldWidgetTestCase extends FileTestHelper {
   }
 
   /**
+   * Tests display names of files uploaded together to a multi-valued field.
+   *
+   * With "Transliterate the displayed file name" turned off, the file on disk
+   * is transliterated but the display name keeps the name as uploaded. This
+   * must work for several files uploaded at once, as it does for one.
+   */
+  protected function testMultiValuedWidgetTransliteration() {
+    $config = config('system.core');
+    $config->set('file_transliterate_uploads', 1);
+    $config->set('file_transliterate_uploads_display_name', 0);
+    $config->set('file_transliterate_lowercase', 1);
+    $config->save();
+    $type_name = 'page';
+    $field_name = strtolower($this->randomName());
+    $this->createFileField($field_name, $type_name, array('cardinality' => FIELD_CARDINALITY_UNLIMITED));
+    // Original name => expected transliterated name on disk.
+    $names = array(
+      'Some File.txt' => 'some_file.txt',
+      'Some & File.txt' => 'some__file.txt',
+      'SOMEFILE.txt' => 'somefile.txt',
+    );
+    $files = array();
+    foreach (array_keys($names) as $original_name) {
+      $uri = file_unmanaged_save_data('Sample text', 'temporary://' . $original_name, FILE_EXISTS_REPLACE);
+      $files[] = (object) array('uri' => $uri);
+    }
+    $nid = $this->uploadNodeFile($files, $field_name, $type_name);
+    $node = node_load($nid, NULL, TRUE);
+    $items = $node->{$field_name}[LANGUAGE_NONE];
+    $this->assertEqual(count($items), count($names), 'All files were saved to the node.');
+    $delta = 0;
+    foreach ($names as $original_name => $transliterated_name) {
+      $file = file_load($items[$delta]['fid']);
+      $this->assertIdentical($file->filename, $original_name, format_string('Display name %name was not transliterated.', array('%name' => $original_name)));
+      $this->assertIdentical(backdrop_basename($file->uri), $transliterated_name, format_string('File name on disk was transliterated to %name.', array('%name' => $transliterated_name)));
+      $delta++;
+    }
+  }
+
+  /**
    * Tests a file field with a "Private files" upload destination setting.
    */
   function testPrivateFileSetting() {
