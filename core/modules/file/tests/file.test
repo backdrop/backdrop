@@ -1178,7 +1178,7 @@ class FileFieldWidgetTestCase extends FileTestHelper {
    * is transliterated but the display name keeps the name as uploaded. This
    * must work for several files uploaded at once, as it does for one.
    */
-  function testMultiValuedWidgetTransliteration() {
+  protected function testMultiValuedWidgetTransliteration() {
     $config = config('system.core');
     $config->set('file_transliterate_uploads', 1);
     $config->set('file_transliterate_uploads_display_name', 0);
@@ -1210,7 +1210,7 @@ class FileFieldWidgetTestCase extends FileTestHelper {
       $delta++;
     }
   }
-  
+
   /**
    * Tests a file field with a "Private files" upload destination setting.
    */
