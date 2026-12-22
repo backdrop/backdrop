@@ -13,7 +13,7 @@
  *   - Primary/replica databases
  *   - Multiple connections
  * See the documentation at https://docs.backdropcms.org/database-configuration
- * If charset and collation are not specified 'utf8mb4' and 'utf8mb4_generic_ci'
+ * If charset and collation are not specified 'utf8mb4' and 'utf8mb4_general_ci'
  * will be used.
  */
 $database = array(
