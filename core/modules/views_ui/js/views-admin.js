@@ -452,6 +452,13 @@ Backdrop.behaviors.viewsUiRemoveLink = {
       $('#views-removed-' + id).attr('checked', true);
       event.preventDefault();
     });
+    // Handle display deletion in the Display Reorder UI.
+    $('a.display-remove-link').addClass('display-processed').on('click', function() {
+      var id = $(this).attr('id').replace('display-remove-link-', '');
+      $('#display-row-' + id).hide();
+      $('#display-removed-' + id).attr('checked', true);
+      return false;
+    });
   }
 };
 
