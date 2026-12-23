@@ -457,7 +457,7 @@ Backdrop.behaviors.viewsUiRemoveLink = {
       var id = $(this).attr('id').replace('display-remove-link-', '');
       $('#display-row-' + id).hide();
       $('#display-removed-' + id).attr('checked', true);
-      return false;
+      event.preventDefault();
     });
   }
 };
