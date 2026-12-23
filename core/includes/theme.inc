@@ -355,7 +355,7 @@ function _theme_registry_callback($callback = NULL, array $arguments = array()) 
 /**
  * Gets the theme_registry cache; if it doesn't exist, builds it.
  *
- * @param object $theme
+ * @param stdClass $theme
  *   The loaded $theme object as returned by list_themes().
  * @param array|null $base_themes
  *   An array of loaded $theme objects representing the ancestor themes in
@@ -369,7 +369,7 @@ function _theme_registry_callback($callback = NULL, array $arguments = array()) 
  * @return array
  *   The theme registry array, or an instance of the ThemeRegistry class.
  */
-function _theme_load_registry(object $theme, ?array $base_themes = NULL, $theme_engine = NULL, $complete = TRUE) {
+function _theme_load_registry(stdClass $theme, ?array $base_themes = NULL, $theme_engine = NULL, $complete = TRUE) {
   if ($complete) {
     // Check the theme registry cache; if it exists, use it.
     $cached = cache()->get("theme_registry:$theme->name");
