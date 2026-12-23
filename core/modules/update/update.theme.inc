@@ -41,7 +41,7 @@ function theme_update_last_check($variables) {
 
   $output = '<div class="update checked">';
 
-  $output .= $last ? t('Last checked: @time ago', array('@time' => format_interval(REQUEST_TIME - $last))) : t('Last checked: never') . ' ';
+  $output .= $last ? t('Last checked: @time ago', array('@time' => format_time_diff_since($last))) : t('Last checked: never') . ' ';
   if (user_access('administer site configuration')) {
     $output .= l(t('Check manually'), 'admin/reports/updates/check', array('attributes' => array('class' => array('button', 'button-secondary')), 'query' => backdrop_get_destination()));
   }
@@ -49,7 +49,9 @@ function theme_update_last_check($variables) {
     // Link to the updates installation page from the available updates report
     // (don't add this link to the "Available updates" Dashboard block).
     if ($variables['theme_hook_original'] == 'update_last_check') {
-      $output .= l(t('Install system updates'), 'admin/config/system/updates');
+      $output .= l(t('Install system updates'), 'admin/config/system/updates', array(
+        'attributes' => array('class' => array('system-updates-page-link')))
+      );
     }
   }
 
