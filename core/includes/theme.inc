@@ -431,11 +431,15 @@ class ThemeRegistry extends BackdropCacheArray {
    * This is only allowed if all modules and the request method is GET. theme()
    * should be very rarely called on POST requests and this avoids polluting
    * the runtime cache.
+   *
+   * @var bool
    */
   protected $persistable;
 
   /**
    * The complete theme registry array.
+   *
+   * @var array
    */
   protected $completeRegistry;
 
