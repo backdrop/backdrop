@@ -336,7 +336,7 @@ function theme_get_registry($complete = TRUE) {
 /**
  * Sets the callback that will be used by theme_get_registry().
  *
- * @param string $callback
+ * @param string|null $callback
  *   The name of the callback function.
  * @param array $arguments
  *   The arguments to pass to the function.
@@ -355,7 +355,7 @@ function _theme_registry_callback($callback = NULL, array $arguments = array()) 
 /**
  * Gets the theme_registry cache; if it doesn't exist, builds it.
  *
- * @param stdClass $theme
+ * @param object $theme
  *   The loaded $theme object as returned by list_themes().
  * @param array|null $base_themes
  *   An array of loaded $theme objects representing the ancestor themes in
@@ -369,7 +369,7 @@ function _theme_registry_callback($callback = NULL, array $arguments = array()) 
  * @return array
  *   The theme registry array, or an instance of the ThemeRegistry class.
  */
-function _theme_load_registry(stdClass $theme, ?array $base_themes = NULL, $theme_engine = NULL, $complete = TRUE) {
+function _theme_load_registry($theme, ?array $base_themes = NULL, $theme_engine = NULL, $complete = TRUE) {
   if ($complete) {
     // Check the theme registry cache; if it exists, use it.
     $cached = cache()->get("theme_registry:$theme->name");
@@ -400,7 +400,7 @@ function _theme_load_registry(stdClass $theme, ?array $base_themes = NULL, $them
  * @param array $registry
  *   The theme registry array.
  */
-function _theme_save_registry(object $theme, array $registry) {
+function _theme_save_registry($theme, array $registry) {
   cache()->set("theme_registry:$theme->name", $registry);
 }
 
