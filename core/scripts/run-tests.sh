@@ -646,9 +646,14 @@ function simpletest_script_get_test_list() {
       foreach ($groups as $group) {
         $all_classes = array_merge($all_classes, array_keys($group));
       }
-
+      $file_list = array();
       foreach (file_scan_directory($directory, '/\.test$/') as $file) {
-        $content = file_get_contents($file->uri);
+        $file_list[] = $file->uri;
+      }
+      sort($file_list);
+
+      foreach ($file_list as $file_uri) {
+        $content = file_get_contents($file_uri);
         preg_match_all('@^class ([^ ]+)@m', $content, $matches);
         foreach ($matches[1] as $test_class) {
           if(in_array($test_class, $all_classes)) {
@@ -945,7 +950,7 @@ function simpletest_script_format_result($result) {
   list($class, $function) = explode('->', $result->function, 2);
 
   $summary = sprintf(
-    "%-9.9s %-10.10s %-17.17s %-7.7s %-72.72s\n",
+    "%-9s %-10s %-17s %-7s %-72s\n",
     $results_map[$result->status],
     $result->message_group,
     basename($result->file),

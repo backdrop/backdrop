@@ -727,12 +727,19 @@ function date_format_interval($date, $granularity = 2, $display_ago = TRUE) {
   }
 
   $interval = REQUEST_TIME - $date->format('U');
+  $format_interval = format_time_diff(REQUEST_TIME, $date->format('U'), array(
+    'granularity' => $granularity,
+    'strict' => FALSE,
+  ));
   if ($interval > 0) {
-    return $display_ago ? t('!time ago', array('!time' => format_interval($interval, $granularity))) :
-      t('!time', array('!time' => format_interval($interval, $granularity)));
+    return $display_ago ? t('!time ago', array(
+      '!time' => $format_interval,
+    )) : t('!time', array(
+      '!time' => $format_interval,
+    ));
   }
   else {
-    return format_interval(abs($interval), $granularity);
+    return $format_interval;
   }
 }
 
@@ -956,7 +963,7 @@ function date_week_range($week, $year) {
 
   // Move forwards to the last day of the week.
   $max_date = clone($min_date);
-  date_modify($max_date, '+6 days');
+  date_modify($max_date, '+6 days +23 hours +59 minutes +59 seconds');
 
   if (date_format($min_date, 'Y') != $year) {
     $min_date = new BackdropDateTime($year . '-01-01 00:00:00');
@@ -992,7 +999,7 @@ function date_iso_week_range($week, $year) {
 
   // Move forwards to the last day of the week.
   $max_date = clone($min_date);
-  date_modify($max_date, '+6 days');
+  date_modify($max_date, '+6 days +23 hours +59 minutes +59 seconds');
   return array($min_date, $max_date);
 }
 

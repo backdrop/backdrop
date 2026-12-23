@@ -43,7 +43,7 @@
           let onEventsPattern = {
             'name': /.*/,
             'attributes': /^on.*/
-          }
+          };
           editorSettings.htmlSupport.disallow.push(onEventsPattern);
         }
         // If filter_html if off, allow all elements and attributes to be used.
@@ -53,7 +53,7 @@
             attributes: true,
             classes: true,
             styles: true
-          }
+          };
           editorSettings.htmlSupport.allow.push(patternAllowAll);
         }
       }
@@ -82,6 +82,22 @@
       CKEditor5.ClassicEditor
         .create(element, editorSettings)
         .then(editor => {
+          // We need to wrap editor.updateSourceElement() to perform
+          // our code after its original code has run. 
+          // Store and bind the original method to the editor instance.
+          const originalUpdateSourceElement = editor.updateSourceElement.bind(editor);
+          // Replace it with a custom wrapper.
+          editor.updateSourceElement = function (data) {
+            // Call the original method (forwarding any optional 'data' argument).
+            const result = originalUpdateSourceElement(data);
+            // Run our code after the original CKE5 code has run.
+            // Only read from editor.getData() if explicit data wasn't passed.
+            let newData = typeof data === 'string' ? data : editor.getData({ skipListItemIds: true });
+            // CKEditor 5 does not pretty-print HTML source. Format the source
+            // before saving it into the source field.
+            element.value = newData ? Backdrop.ckeditor5.formatHtml(newData) : '';
+            return result;
+          };
           Backdrop.ckeditor5.setEditorOffset(editor);
           Backdrop.ckeditor5.instances.set(editor.id, editor);
           Backdrop.ckeditor5.watchEditorChanges(editor, element);
@@ -114,22 +130,17 @@
         return false;
       }
 
-      // CKEditor 5 does not pretty-print HTML source. Format the source
-      // before saving it into the source field.
-      let newData = editor.getData({ skipListItemIds: true });
-      newData = Backdrop.ckeditor5.formatHtml(newData);
-
       // Destroy the instance if fully detaching.
       if (trigger !== 'serialize') {
-        editor.destroy();
+        // If submitting the entire form, skip destroying the editor and let it
+        //  be unloaded by the browser leaving the page.
+        if (trigger !== 'submit') {
+          editor.destroy();
+        }
         Backdrop.ckeditor5.instances.delete(editor.id);
         delete element.ckeditor5AttachedEditor;
         delete element.ckeditor5Processed;
       }
-
-      // Save formatted value after destroying the editor, which can also
-      // update the element value.
-      element.value = newData;
 
       return !!editor;
     },
@@ -194,9 +205,10 @@
       $toolbar.find('.ckeditor5-dialog-loading').remove();
 
       // Add a consistent dialog class.
-      const classes = dialogSettings.dialogClass ? dialogSettings.dialogClass.split(' ') : [];
+      dialogSettings.classes = dialogSettings.classes || {};
+      var classes = dialogSettings.classes['ui-dialog'] ? dialogSettings.classes['ui-dialog'].split(' ') : [];
       classes.push('editor-dialog');
-      dialogSettings.dialogClass = classes.join(' ');
+      dialogSettings.classes['ui-dialog'] = classes.join(' ');
       dialogSettings.autoResize = true;
       dialogSettings.modal = true;
       dialogSettings.target = '#ckeditor5-modal';
