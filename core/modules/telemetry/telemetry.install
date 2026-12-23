@@ -5,6 +5,15 @@
  */
 
 /**
+ * Implements hook_install().
+ */
+function telemetry_install() {
+  // Make sure a site exists at least one day before reporting starts.
+  // @see telemetry_cron()
+  state_set('telemetry_cron_last', REQUEST_TIME);
+}
+
+/**
  * Implements hook_uninstall().
  */
 function telemetry_uninstall() {
