@@ -1619,10 +1619,12 @@ function date_is_all_day($string1, $string2, $granularity = 'second', $increment
  * Helper function to round minutes and seconds to requested value.
  *
  * @param BackdropDateTime $date
+ *   A date object. Passed by reference.
  * @param int $increment
  *   The increment of the date.
  *
  * @return BackdropDateTime
+ *   A date object.
  */
 function date_increment_round(&$date, $increment) {
   // Round minutes and seconds, if necessary.
