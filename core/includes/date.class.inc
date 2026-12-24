@@ -50,7 +50,7 @@ class BackdropDateTime extends DateTime {
   /**
    * Constructs a date object.
    *
-   * @param string $time
+   * @param array|string $time
    *   A date/time string or array. Defaults to 'now'.
    * @param object|string|null $tz
    *   PHP DateTimeZone object, string or NULL allowed. Defaults to NULL.
@@ -283,8 +283,8 @@ class BackdropDateTime extends DateTime {
   /**
    * Checks granularity array for a given entry.
    *
-   * @param array|null $g
-   *   An array of date parts. Defaults to NULL.
+   * @param array|string|null $g
+   *   An array of date parts, or a single date part. Defaults to NULL.
    *
    * @returns bool
    *   TRUE if the date part is present in the date's granularity.
