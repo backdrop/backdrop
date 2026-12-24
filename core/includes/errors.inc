@@ -134,13 +134,13 @@ function _backdrop_decode_exception($exception) {
 /**
  * Renders an exception error message without further exceptions.
  *
- * @param object $exception
+ * @param Exception|Error $exception
  *   The exception object that was thrown.
  *
  * @return string
  *   An error message.
  */
-function _backdrop_render_exception_safe(object $exception) {
+function _backdrop_render_exception_safe($exception) {
   return check_plain(strtr('%type: !message in %function (line %line of %file).', _backdrop_decode_exception($exception)));
 }
 

@@ -238,7 +238,7 @@ class EvalMath {
    * @param string $expr
    *   Expression.
    *
-   * @return array|bool|void
+   * @return array|bool
    */
   private function nfx($expr) {
 
@@ -417,7 +417,7 @@ class EvalMath {
   /**
    * Evaluate postfix notation.
    *
-   * @param array $tokens
+   * @param array|false $tokens
    *   Tokens list.
    * @param array $vars
    *   Variables list.
@@ -503,7 +503,7 @@ class EvalMath {
    * @param string $msg
    *   Message.
    *
-   * @return false|void
+   * @return false
    */
   private function trigger($msg) {
     $this->last_error = $msg;
