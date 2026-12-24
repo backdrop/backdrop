@@ -1387,8 +1387,8 @@ function backdrop_redirect_form(array $form_state) {
  *   This technique is useful when validation requires file parsing,
  *   web service requests, or other expensive requests that should
  *   not be repeated in the submission step.
- * @param string $form_id
- *   A unique string identifying the form for validation, submission,
+ * @param string|null $form_id
+ *   (Optional) A unique string identifying the form for validation, submission,
  *   theme overrides, and hook_form_alter functions.
  */
 function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
@@ -1686,16 +1686,16 @@ function form_execute_handlers($type, array &$form, array &$form_state) {
  * would be triggered if the input processing and validation steps were fully
  * skipped.
  *
- * @param string $name
- *   The name of the form element. If the #parents property of your form
- *   element is array('foo', 'bar', 'baz') then you may set an error on 'foo'
- *   or 'foo][bar][baz'. Setting an error on 'foo' sets an error for every
+ * @param string|null $name
+ *   (Optional) The name of the form element. If the #parents property of your
+ *   form element is array('foo', 'bar', 'baz') then you may set an error on
+ *   'foo' or 'foo][bar][baz'. Setting an error on 'foo' sets an error for every
  *   element where the #parents array starts with 'foo'.
  * @param string $message
- *   The error message to present to the user.
+ *   (Optional) The error message to present to the user.
  * @param array|null $limit_validation_errors
- *   Internal use only. The #limit_validation_errors property of the clicked
- *   button, if it exists.
+ *   (Optional) Internal use only. The #limit_validation_errors property of the
+ *   clicked button, if it exists.
  *
  * @return array
  *   Return value is for internal use only. To get a list of errors, use
@@ -1899,7 +1899,7 @@ function form_error(array &$element, $message = '') {
  *   $_POST data.
  *
  * @return array
- *   The element with it an all of its children processed.
+ *   The element with it and all of its children processed.
  */
 function form_builder($form_id, array &$element, array &$form_state) {
   // Initialize as unprocessed.
@@ -2478,7 +2478,7 @@ function form_type_image_button_value(array $form, $input, array $form_state) {
  *   the element's default value should be returned.
  *
  * @return mixed
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_checkbox_value(array $element, $input = FALSE) {
@@ -2522,7 +2522,7 @@ function form_type_checkbox_value(array $element, $input = FALSE) {
  *   the element's default value should be returned.
  *
  * @return array
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_checkboxes_value(array $element, $input = FALSE) {
@@ -2557,13 +2557,13 @@ function form_type_checkboxes_value(array $element, $input = FALSE) {
  * Form value callback: Determines the value for a #type radios form element.
  *
  * @param array $element
- *   The form element whose value is being populated.
+ *   The form element whose value is being populated. Passed by reference.
  * @param mixed $input
  *   (optional) The incoming input to populate the form element. If FALSE, the
  *   element's default value is returned. Defaults to FALSE.
  *
  * @return mixed
- *   The data that will appear in the $element_state['values'] collection for
+ *   The data that will appear in the $form_state['values'] collection for
  *   this element.
  */
 function form_type_radios_value(array &$element, $input = FALSE) {
@@ -2602,7 +2602,7 @@ function form_type_radios_value(array &$element, $input = FALSE) {
  *   the element's default value should be returned.
  *
  * @return mixed
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_tableselect_value(array $element, $input = FALSE) {
@@ -2638,7 +2638,7 @@ function form_type_tableselect_value(array $element, $input = FALSE) {
  *   the element's default value should be returned.
  *
  * @return array
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_password_confirm_value(array $element, $input = FALSE) {
@@ -2658,7 +2658,7 @@ function form_type_password_confirm_value(array $element, $input = FALSE) {
  *   the element's default value should be returned.
  *
  * @return mixed
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_select_value(array $element, $input = FALSE) {
@@ -2699,7 +2699,7 @@ function form_type_select_value(array $element, $input = FALSE) {
  *   the element's default value should be returned.
  *
  * @return string
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_textarea_value(array $element, $input = FALSE) {
@@ -2720,7 +2720,7 @@ function form_type_textarea_value(array $element, $input = FALSE) {
  *   the element's default value should be returned.
  *
  * @return string
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_textfield_value(array $element, $input = FALSE) {
@@ -2741,7 +2741,7 @@ function form_type_textfield_value(array $element, $input = FALSE) {
  *   the element's default value should be returned.
  *
  * @return string
- *   The data that will appear in the $element_state['values'] collection
+ *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
 function form_type_token_value(array $element, $input = FALSE) {
@@ -2861,6 +2861,8 @@ function _form_options_flatten(array $array) {
  *       empty string), then an extra option (see #empty_option above)
  *       representing a "non-selection" is added with this as its value.
  *
+ * @return array
+ *
  * @see _form_validate()
  */
 function form_process_select(array $element) {
@@ -2905,6 +2907,8 @@ function form_process_select(array $element) {
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #options, #description, #extra,
  *     #multiple, #required, #name, #attributes, #size.
+ *
+ * @return string
  *
  * @ingroup themeable
  */
@@ -3178,7 +3182,7 @@ function form_process_password_confirm(array $element) {
  *   An associative array containing the structure of the current element.
  *
  * @param array $element_state
- *   A keyed array containing the current state of the element.
+ *   A keyed array containing the current state of the form.
  *
  * @return array
  */
@@ -3496,11 +3500,12 @@ function html_date_validate(array $element, array &$form_state) {
  *
  * @param array $element
  *   An associative array containing the structure of the current element.
- *
  * @param mixed $input
- *   An array of date and time.
+ *   An array of date and time or false by default.
+ * @param array $form_state
+ *   A keyed array containing the current state of the form.
  *
- * @return array
+ * @return string
  */
 function html_date_or_time_value_callback(array $element, $input = FALSE, array &$form_state = array()) {
   $return = '';
@@ -3579,7 +3584,7 @@ function html_datetime_validate(array $element, array &$form_state) {
  * Sets the value for a weight element, with zero as a default.
  *
  * @param array $form
- *   An associative array containing the structure of the form.
+ *   An associative array containing the form element. Passed by reference.
  */
 function weight_value(array &$form) {
   if (isset($form['#default_value'])) {
@@ -4049,6 +4054,8 @@ function theme_details(array $variables) {
  *     );
  *     @endcode
  *
+ * @return string
+ *
  * @ingroup themeable
  */
 function theme_tableselect(array $variables) {
@@ -4211,6 +4218,8 @@ function form_process_tableselect(array $element) {
  *     machine name. Defaults to 64.
  *   - #disabled: (optional) Should be set to TRUE in case an existing machine
  *     name must not be changed after initial creation.
+ * @param array $form_state
+ *   The $form_state array for the form this machine name belongs to.
  *
  * @return array
  *   The expanded $element populated with defaults.
@@ -5205,10 +5214,15 @@ function theme_file(array $variables) {
   return '<input' . backdrop_attributes($element['#attributes']) . ' />';
 }
 
- /**
+/**
  * Processes a file upload element, make use of #multiple if present.
+ *
+ * @param array $element
+ *   An associative array containing the structure of the current element.
+ *
+ * @return array
  */
-function form_process_file($element) {
+function form_process_file(array $element) {
   if ($element['#multiple']) {
     $element['#attributes']['multiple'] = 'multiple';
     $element['#name'] .= '[]';
@@ -5875,13 +5889,12 @@ function &batch_get() {
  * Depending on whether the batch is progressive or not, the BatchQueue or
  * BatchMemoryQueue handler classes will be used.
  *
+ * The name and class of the queue are added by reference to the batch set.
+ *
  * @param array $batch
  *   The batch array.
- * @param string $set_id
+ * @param int $set_id
  *   The id of the set to process.
- *
- * @return void
- *   The name and class of the queue are added by reference to the batch set.
  */
 function _batch_populate_queue(array &$batch, $set_id) {
   $batch_set = &$batch['sets'][$set_id];
@@ -5910,7 +5923,7 @@ function _batch_populate_queue(array &$batch, $set_id) {
  * @param array $batch_set
  *   The batch set.
  *
- * @return BatchQueue
+ * @return BatchQueue|BatchMemoryQueue|null
  *   The queue object.
  */
 function _batch_queue(array $batch_set) {
