@@ -95,11 +95,11 @@
 /**
  * Returns a renderable form array for a given form ID.
  *
- * This function should be used instead of backdrop_build_form() when
- * $form_state is not needed (i.e., when initially rendering the form) and is
- * often used as a menu callback.
+ * This function should be used instead of backdrop_build_form() when $form_state
+ * is not needed (i.e., when initially rendering the form) and is often
+ * used as a menu callback.
  *
- * @param string $form_id
+ * @param $form_id
  *   The unique string identifying the desired form. If a function with that
  *   name exists, it is called to build the form array. Modules that need to
  *   generate the same form (or very similar forms) using different $form_ids
@@ -115,7 +115,7 @@
  *   hook_form_alter() and hook_form_FORM_ID_alter() as the array
  *   $form_state['build_info']['args'].
  *
- * @return array
+ * @return
  *   The form array.
  *
  * @see backdrop_build_form()
@@ -138,14 +138,14 @@ function backdrop_get_form($form_id) {
  * previous page-load. The form is then passed on for processing, validation
  * and submission if there is proper input.
  *
- * @param string $form_id
+ * @param $form_id
  *   The unique string identifying the desired form. If a function with that
  *   name exists, it is called to build the form array. Modules that need to
  *   generate the same form (or very similar forms) using different $form_ids
  *   can implement hook_forms(), which maps different $form_id values to the
  *   proper form constructor function. Examples may be found in node_forms(),
  *   and search_forms().
- * @param array $form_state
+ * @param $form_state
  *   An array which stores information about the form. This is passed as a
  *   reference so that the caller can use it to examine what in the form changed
  *   when the form submission process is complete. Furthermore, it may be used
@@ -191,8 +191,8 @@ function backdrop_get_form($form_id) {
  *     errors.
  *   - redirect: Used to redirect the form on submission. It may either be a
  *     string containing the destination URL, or an array of arguments
- *     compatible with backdrop_goto(). See backdrop_redirect_form() for
- *     complete information.
+ *     compatible with backdrop_goto(). See backdrop_redirect_form() for complete
+ *     information.
  *   - no_redirect: If set to TRUE the form will NOT perform a backdrop_goto(),
  *     even if 'redirect' is set.
  *   - method: The HTTP form method to use for finding the input for this form.
@@ -248,9 +248,9 @@ function backdrop_get_form($form_id) {
  *     to be respected as it would on a normal form submission. Defaults to
  *     TRUE.
  *   - process_input: Boolean flag. TRUE signifies correct form submission.
- *     This is always TRUE for programmed forms coming from
- *     backdrop_form_submit() (see 'programmed' key), or if the form_id coming
- *     from the $_POST data is set and matches the current form_id.
+ *     This is always TRUE for programmed forms coming from backdrop_form_submit()
+ *     (see 'programmed' key), or if the form_id coming from the $_POST data is
+ *     set and matches the current form_id.
  *   - submitted: If TRUE, the form has been submitted. Defaults to FALSE.
  *   - executed: If TRUE, the form was submitted and has been processed and
  *     executed. Defaults to FALSE.
@@ -304,13 +304,13 @@ function backdrop_get_form($form_id) {
  *   Information on how certain $form_state properties control redirection
  *   behavior after form submission may be found in backdrop_redirect_form().
  *
- * @return array
+ * @return
  *   The rendered form. This function may also perform a redirect and hence may
  *   not return at all, depending upon the $form_state flags that were set.
  *
  * @see backdrop_redirect_form()
  */
-function backdrop_build_form($form_id, array &$form_state) {
+function backdrop_build_form($form_id, &$form_state) {
   // Ensure some defaults; if already set they will not be overridden.
   $form_state += form_state_defaults();
 
@@ -365,10 +365,7 @@ function backdrop_build_form($form_id, array &$form_state) {
     // - temporary: Any assigned data is expected to survives within the same
     //   page request.
     if ($check_cache) {
-      $uncacheable_keys = array_flip(array_diff(form_state_keys_no_cache(), array(
-        'always_process',
-        'temporary',
-      )));
+      $uncacheable_keys = array_flip(array_diff(form_state_keys_no_cache(), array('always_process', 'temporary')));
       $form_state = array_diff_key($form_state, $uncacheable_keys);
       $form_state += $form_state_before_retrieval;
     }
@@ -400,8 +397,6 @@ function backdrop_build_form($form_id, array &$form_state) {
 
 /**
  * Retrieves default values for the $form_state array.
- *
- * @return array
  */
 function form_state_defaults() {
   return array(
@@ -419,7 +414,7 @@ function form_state_defaults() {
     'executed' => FALSE,
     'programmed' => FALSE,
     'programmed_bypass_access_check' => TRUE,
-    'cache' => FALSE,
+    'cache'=> FALSE,
     'method' => 'post',
     'groups' => array(),
     'buttons' => array(),
@@ -441,16 +436,16 @@ function form_state_defaults() {
  * common use-case during which form rebuilding occurs. See ajax_form_callback()
  * for more information about creating Ajax-enabled forms.
  *
- * @param string $form_id
+ * @param $form_id
  *   The unique string identifying the desired form. If a function
  *   with that name exists, it is called to build the form array.
  *   Modules that need to generate the same form (or very similar forms)
  *   using different $form_ids can implement hook_forms(), which maps
  *   different $form_id values to the proper form constructor function. Examples
  *   may be found in node_forms() and search_forms().
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form.
- * @param array|null $old_form
+ * @param $old_form
  *   (optional) A previously built $form. Used to retain the #build_id and
  *   #action properties in Ajax callbacks and similar partial form rebuilds. The
  *   only properties copied from $old_form are the ones which both exist in
@@ -459,13 +454,13 @@ function form_state_defaults() {
  *   'rebuild_info' needs to be a separate top-level property next to
  *   'build_info', since the contained data must not be cached.
  *
- * @return array
+ * @return
  *   The newly built form.
  *
  * @see backdrop_process_form()
  * @see ajax_form_callback()
  */
-function backdrop_rebuild_form($form_id, array &$form_state, ?array $old_form = NULL) {
+function backdrop_rebuild_form($form_id, &$form_state, $old_form = NULL) {
   $form = backdrop_retrieve_form($form_id, $form_state);
 
   // If only parts of the form will be returned to the browser (e.g., Ajax or
@@ -518,15 +513,10 @@ function backdrop_rebuild_form($form_id, array &$form_state, ?array $old_form = 
 /**
  * Fetches a form from the cache.
  *
- * @param string $form_build_id
- *   The form build ID.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
- *
- * @return array|null
+ * @return array|NULL
  *   The form array retrieved from cache if found. NULL otherwise.
  */
-function form_get_cache($form_build_id, array &$form_state) {
+function form_get_cache($form_build_id, &$form_state) {
   if ($form = tempstore_get('form', $form_build_id)) {
 
     global $user;
@@ -570,15 +560,8 @@ function form_get_cache($form_build_id, array &$form_state) {
  * The default cache_form expiration is 6 hours. On busy sites, the cache_form
  * table can become very large. A shorter cache lifetime can help to keep the
  * table's size under control.
- *
- * @param string $form_build_id
- *   The form build ID.
- * @param array $form
- *   A keyed array containing the form.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function form_set_cache($form_build_id, array $form, array $form_state) {
+function form_set_cache($form_build_id, $form, $form_state) {
   $site_config = config('system.core');
 
   // Try to read the 'form_cache_expiration' setting from settings.php. If not
@@ -616,8 +599,6 @@ function form_set_cache($form_build_id, array $form, array $form_state) {
 
 /**
  * Returns an array of $form_state keys that shouldn't be cached.
- *
- * @return array
  */
 function form_state_keys_no_cache() {
   return array(
@@ -660,23 +641,23 @@ function form_state_keys_no_cache() {
  * module_load_include() directly, form_load_include() makes sure the include
  * file is correctly loaded also if the form is cached.
  *
- * @param array $form_state
+ * @param $form_state
  *   The current state of the form.
- * @param string $type
+ * @param $type
  *   The include file's type (file extension).
- * @param string $module
+ * @param $module
  *   The module to which the include file belongs.
- * @param string|null $name
+ * @param $name
  *   (optional) The base file name (without the $type extension). If omitted,
  *   $module is used; i.e., resulting in "$module.$type" by default.
  *
- * @return string|false
+ * @return
  *   The filepath of the loaded include file, or FALSE if the include file was
  *   not found or has been loaded already.
  *
  * @see module_load_include()
  */
-function form_load_include(array &$form_state, $type, $module, $name = NULL) {
+function form_load_include(&$form_state, $type, $module, $name = NULL) {
   if (!isset($name)) {
     $name = $module;
   }
@@ -704,14 +685,14 @@ function form_load_include(array &$form_state, $type, $module, $name = NULL) {
  * There is no return value, but you can check to see if there are errors
  * by calling form_get_errors().
  *
- * @param string $form_id
+ * @param $form_id
  *   The unique string identifying the desired form. If a function
  *   with that name exists, it is called to build the form array.
  *   Modules that need to generate the same form (or very similar forms)
  *   using different $form_ids can implement hook_forms(), which maps
  *   different $form_id values to the proper form constructor function. Examples
  *   may be found in node_forms() and search_forms().
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form. Most important is
  *   the $form_state['values'] collection, a tree of data used to simulate the
  *   incoming $_POST information from a user's form submission. If a key is not
@@ -737,8 +718,8 @@ function form_load_include(array &$form_state, $type, $module, $name = NULL) {
  *   $form_state['build_info']['args'] = array(&$object);
  *   backdrop_form_submit('my_module_form', $form_state);
  *   @endcode
- *   For example:
- *   @code
+ * For example:
+ * @code
  *   // Register a new user.
  *   $form_state = array();
  *   $form_state['values']['name'] = 'new-user';
@@ -747,9 +728,9 @@ function form_load_include(array &$form_state, $type, $module, $name = NULL) {
  *   $form_state['values']['pass']['pass2'] = 'password';
  *   $form_state['values']['op'] = t('Create new account');
  *   backdrop_form_submit('user_register_form', $form_state);
- *   @endcode
+ * @endcode
  */
-function backdrop_form_submit($form_id, array &$form_state) {
+function backdrop_form_submit($form_id, &$form_state) {
   if (!isset($form_state['build_info']['args'])) {
     $args = func_get_args();
     array_shift($args);
@@ -781,21 +762,21 @@ function backdrop_form_submit($form_id, array &$form_state) {
 /**
  * Retrieves the structured array that defines a given form.
  *
- * @param string $form_id
+ * @param $form_id
  *   The unique string identifying the desired form. If a function
  *   with that name exists, it is called to build the form array.
  *   Modules that need to generate the same form (or very similar forms)
  *   using different $form_ids can implement hook_forms(), which maps
  *   different $form_id values to the proper form constructor function.
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form, including the
- *   additional arguments to backdrop_get_form() or backdrop_form_submit() in
- *   the 'args' component of the array.
+ *   additional arguments to backdrop_get_form() or backdrop_form_submit() in the
+ *   'args' component of the array.
  *
  * @return array
  *   The form structure as a renderable array.
  */
-function backdrop_retrieve_form($form_id, array &$form_state) {
+function backdrop_retrieve_form($form_id, &$form_state) {
   $forms = &backdrop_static(__FUNCTION__);
 
   // Record the $form_id.
@@ -824,10 +805,9 @@ function backdrop_retrieve_form($form_id, array &$form_state) {
   // We first check to see if there's a function named after the $form_id.
   // If there is, we pass the arguments on to it to get the form.
   if (!function_exists($form_id)) {
-    // In cases where many form_ids need to share a central constructor
-    // function, such as the node editing form, modules can implement
-    // hook_forms(). It maps one or more form_ids to the correct constructor
-    // functions.
+    // In cases where many form_ids need to share a central constructor function,
+    // such as the node editing form, modules can implement hook_forms(). It
+    // maps one or more form_ids to the correct constructor functions.
     //
     // We cache the results of that hook to save time, but that only works
     // for modules that know all their form_ids in advance. (A module that
@@ -874,8 +854,7 @@ function backdrop_retrieve_form($form_id, array &$form_state) {
   // builder function to pre-populate the $form array with form elements, which
   // the actual form builder function ($callback) expects. This allows for
   // pre-populating a form with common elements for certain forms, such as
-  // back/next/save buttons in multi-step form wizards. See
-  // backdrop_build_form().
+  // back/next/save buttons in multi-step form wizards. See backdrop_build_form().
   if (isset($form_state['wrapper_callback']) && is_callable($form_state['wrapper_callback'])) {
     $form = call_user_func_array($form_state['wrapper_callback'], $args);
     // Put the prepopulated $form into $args.
@@ -896,18 +875,18 @@ function backdrop_retrieve_form($form_id, array &$form_state) {
  * This function is the heart of form API. The form gets built, validated and in
  * appropriate cases, submitted and rebuilt.
  *
- * @param string $form_id
+ * @param $form_id
  *   The unique string identifying the current form.
- * @param array $form
+ * @param $form
  *   An associative array containing the structure of the form.
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form. This
  *   includes the current persistent storage data for the form, and
  *   any data passed along by earlier steps when displaying a
  *   multi-step form. Additional information, like the sanitized $_POST
  *   data, is also accumulated here.
  */
-function backdrop_process_form($form_id, array &$form, array &$form_state) {
+function backdrop_process_form($form_id, &$form, &$form_state) {
   $form_state['values'] = array();
 
   // With $_GET, these forms are always submitted if requested.
@@ -972,9 +951,7 @@ function backdrop_process_form($form_id, array &$form, array &$form_state) {
           $batch['form_state'] = $form_state;
         }
         else {
-          $batch['form_state'] = array_intersect_key($form_state, array_flip(array(
-            'programmed', 'rebuild', 'storage', 'no_redirect', 'redirect',
-          )));
+          $batch['form_state'] = array_intersect_key($form_state, array_flip(array('programmed', 'rebuild', 'storage', 'no_redirect', 'redirect')));
         }
 
         $batch['progressive'] = !$form_state['programmed'];
@@ -993,8 +970,7 @@ function backdrop_process_form($form_id, array &$form, array &$form_state) {
       backdrop_redirect_form($form_state);
     }
 
-    // Don't rebuild or cache form submissions invoked via
-    // backdrop_form_submit().
+    // Don't rebuild or cache form submissions invoked via backdrop_form_submit().
     if (!empty($form_state['programmed'])) {
       return;
     }
@@ -1041,16 +1017,16 @@ function backdrop_process_form($form_id, array &$form, array &$form_state) {
  * Adds required elements, executes any hook_form_alter functions, and
  * optionally inserts a validation token to prevent tampering.
  *
- * @param string $form_id
+ * @param $form_id
  *   A unique string identifying the form for validation, submission,
  *   theme overrides, and hook_form_alter functions.
- * @param array $form
+ * @param $form
  *   An associative array containing the structure of the form.
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form. Passed
  *   in here so that hook_form_alter() calls can use it, as well.
  */
-function backdrop_prepare_form($form_id, array &$form, array &$form_state) {
+function backdrop_prepare_form($form_id, &$form, &$form_state) {
   global $user;
 
   $form['#type'] = 'form';
@@ -1188,10 +1164,10 @@ function _backdrop_invalid_token_set_form_error() {
 /**
  * Validates user-submitted form data in the $form_state array.
  *
- * @param string $form_id
+ * @param $form_id
  *   A unique string identifying the form for validation, submission,
  *   theme overrides, and hook_form_alter functions.
- * @param array $form
+ * @param $form
  *   An associative array containing the structure of the form, which is passed
  *   by reference. Form validation handlers are able to alter the form structure
  *   (like #process and #after_build callbacks during form building) in case of
@@ -1199,7 +1175,7 @@ function _backdrop_invalid_token_set_form_error() {
  *   is responsible for validating the values of changed form elements in
  *   $form_state['values'] to prevent form submit handlers from receiving
  *   unvalidated values.
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form. The current
  *   user-submitted data is stored in $form_state['values'], though
  *   form validation functions are passed an explicit copy of the
@@ -1210,7 +1186,7 @@ function _backdrop_invalid_token_set_form_error() {
  *   web service requests, or other expensive requests that should
  *   not be repeated in the submission step.
  */
-function backdrop_validate_form($form_id, array &$form, array &$form_state) {
+function backdrop_validate_form($form_id, &$form, &$form_state) {
   $validated_forms = &backdrop_static(__FUNCTION__, array());
 
   if (isset($validated_forms[$form_id]) && empty($form_state['must_validate'])) {
@@ -1314,8 +1290,8 @@ function backdrop_validate_form($form_id, array &$form, array &$form_state) {
  *
  * There are several exceptions to the "usual" behavior described above:
  * - If $form_state['programmed'] is TRUE, the form submission was usually
- *   invoked via backdrop_form_submit(), so any redirection would break the
- *   script that invoked backdrop_form_submit() and no redirection is done.
+ *   invoked via backdrop_form_submit(), so any redirection would break the script
+ *   that invoked backdrop_form_submit() and no redirection is done.
  * - If $form_state['rebuild'] is TRUE, the form is being rebuilt, and no
  *   redirection is done.
  * - If $form_state['no_redirect'] is TRUE, redirection is disabled. This is
@@ -1324,20 +1300,20 @@ function backdrop_validate_form($form_id, array &$form, array &$form_state) {
  *   form builder functions or form validation/submit handlers.
  * - If $form_state['redirect'] is set to FALSE, redirection is disabled.
  * - If none of the above conditions has prevented redirection, then the
- *   redirect is accomplished by calling backdrop_goto(), passing in the value
- *   of $form_state['redirect'] if it is set, or the current path if it is
+ *   redirect is accomplished by calling backdrop_goto(), passing in the value of
+ *   $form_state['redirect'] if it is set, or the current path if it is
  *   not. backdrop_goto() preferentially uses the value of $_GET['destination']
  *   (the 'destination' URL query string) if it is present, so this will
  *   override any values set by $form_state['redirect']. Note that during
  *   installation, install_goto() is called in place of backdrop_goto().
  *
- * @param array $form_state
+ * @param $form_state
  *   An associative array containing the current state of the form.
  *
  * @see backdrop_process_form()
  * @see backdrop_build_form()
  */
-function backdrop_redirect_form(array $form_state) {
+function backdrop_redirect_form($form_state) {
   // Skip redirection for form submissions invoked via backdrop_form_submit().
   if (!empty($form_state['programmed'])) {
     return;
@@ -1375,9 +1351,9 @@ function backdrop_redirect_form(array $form_state) {
  * selected options were in the list of options given to the user. Then calls
  * user-defined validators.
  *
- * @param array $elements
+ * @param $elements
  *   An associative array containing the structure of the form.
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form. The current
  *   user-submitted data is stored in $form_state['values'], though
  *   form validation functions are passed an explicit copy of the
@@ -1387,11 +1363,11 @@ function backdrop_redirect_form(array $form_state) {
  *   This technique is useful when validation requires file parsing,
  *   web service requests, or other expensive requests that should
  *   not be repeated in the submission step.
- * @param string $form_id
+ * @param $form_id
  *   A unique string identifying the form for validation, submission,
  *   theme overrides, and hook_form_alter functions.
  */
-function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
+function _form_validate(&$elements, &$form_state, $form_id = NULL) {
   // Also used in the installer, pre-database setup.
   $t = get_t();
 
@@ -1408,11 +1384,7 @@ function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
     if (isset($elements['#needs_validation'])) {
       // Verify that the value is not longer than #maxlength.
       if (isset($elements['#maxlength']) && is_string($elements['#value']) && backdrop_strlen($elements['#value']) > $elements['#maxlength']) {
-        form_error($elements, $t('!name cannot be longer than %max characters but is currently %length characters long.', array(
-          '!name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'],
-          '%max' => $elements['#maxlength'],
-          '%length' => backdrop_strlen($elements['#value']),
-        )));
+        form_error($elements, $t('!name cannot be longer than %max characters but is currently %length characters long.', array('!name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'], '%max' => $elements['#maxlength'], '%length' => backdrop_strlen($elements['#value']))));
       }
 
       if (isset($elements['#options']) && isset($elements['#value'])) {
@@ -1423,19 +1395,11 @@ function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
           $options = $elements['#options'];
         }
         if (is_array($elements['#value'])) {
-          $value = in_array($elements['#type'], array(
-            'checkboxes', 'tableselect',
-          )) ? array_keys($elements['#value']) : $elements['#value'];
+          $value = in_array($elements['#type'], array('checkboxes', 'tableselect')) ? array_keys($elements['#value']) : $elements['#value'];
           foreach ($value as $v) {
             if (!isset($options[$v])) {
-              form_error($elements, $t('Invalid option %choice in %name element.', array(
-                '%choice' => $v,
-                '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'],
-              )));
-              watchdog('form', 'Invalid option %choice in %name element.', array(
-                '%choice' => $v,
-                '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'],
-              ), WATCHDOG_ERROR);
+              form_error($elements, $t('Invalid option %choice in %name element.', array('%choice' => $v, '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'])));
+              watchdog('form', 'Invalid option %choice in %name element.', array('%choice' => $v, '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title']), WATCHDOG_ERROR);
             }
           }
         }
@@ -1453,14 +1417,8 @@ function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
           form_set_value($elements, NULL, $form_state);
         }
         elseif (!isset($options[$elements['#value']])) {
-          form_error($elements, $t('Invalid option %choice in %name element.', array(
-            '%choice' => $elements['#value'],
-            '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'],
-          )));
-          watchdog('form', 'Invalid option %choice in %name element.', array(
-            '%choice' => $elements['#value'],
-            '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'],
-          ), WATCHDOG_ERROR);
+          form_error($elements, $t('Invalid option %choice in %name element.', array('%choice' => $elements['#value'], '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title'])));
+          watchdog('form', 'Invalid option %choice in %name element.', array('%choice' => $elements['#value'], '%name' => empty($elements['#title']) ? $elements['#parents'][0] : $elements['#title']), WATCHDOG_ERROR);
         }
       }
     }
@@ -1536,11 +1494,7 @@ function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
     // #value data.
     elseif (isset($elements['#element_validate'])) {
       foreach ($elements['#element_validate'] as $function) {
-        call_user_func_array($function, array(
-          &$elements,
-          &$form_state,
-          $form_state['complete_form'],
-        ));
+        call_user_func_array($function, array(&$elements, &$form_state, $form_state['complete_form']));
       }
     }
 
@@ -1559,12 +1513,12 @@ function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
  * Button-specific handlers are checked first. If none exist, the function
  * falls back to form-level handlers.
  *
- * @param string $type
+ * @param $type
  *   The type of handler to execute. 'validate' or 'submit' are the
  *   defaults used by Form API.
- * @param array $form
+ * @param $form
  *   An associative array containing the structure of the form.
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form. If the user
  *   submitted the form by clicking a button with custom handler functions
  *   defined, those handlers will be stored here.
@@ -1575,7 +1529,7 @@ function _form_validate(array &$elements, array &$form_state, $form_id = NULL) {
  *   does not represent all validations passed or all submit values were saved.
  *   The result of those actions will be stored in the $form_state array.
  */
-function form_execute_handlers($type, array &$form, array &$form_state) {
+function form_execute_handlers($type, &$form, &$form_state) {
   $return = FALSE;
   // If there was a button pressed, use its handlers.
   if (isset($form_state[$type . '_handlers'])) {
@@ -1686,14 +1640,14 @@ function form_execute_handlers($type, array &$form, array &$form_state) {
  * would be triggered if the input processing and validation steps were fully
  * skipped.
  *
- * @param string $name
+ * @param $name
  *   The name of the form element. If the #parents property of your form
  *   element is array('foo', 'bar', 'baz') then you may set an error on 'foo'
  *   or 'foo][bar][baz'. Setting an error on 'foo' sets an error for every
  *   element where the #parents array starts with 'foo'.
- * @param string $message
+ * @param $message
  *   The error message to present to the user.
- * @param array|null $limit_validation_errors
+ * @param $limit_validation_errors
  *   Internal use only. The #limit_validation_errors property of the clicked
  *   button, if it exists.
  *
@@ -1704,7 +1658,7 @@ function form_execute_handlers($type, array &$form, array &$form_state) {
  * @see http://drupal.org/node/370537
  * @see http://drupal.org/node/763376
  */
-function form_set_error($name = NULL, $message = '', ?array $limit_validation_errors = NULL) {
+function form_set_error($name = NULL, $message = '', $limit_validation_errors = NULL) {
   $form = &backdrop_static(__FUNCTION__, array());
   $sections = &backdrop_static(__FUNCTION__ . ':limit_validation_errors');
   if (isset($limit_validation_errors)) {
@@ -1757,7 +1711,7 @@ function form_clear_error() {
 /**
  * Returns an associative array of all errors.
  *
- * @return array|null
+ * @return array|NULL
  *   An array of any errors that have been set. NULL if no errors occurred.
  */
 function form_get_errors() {
@@ -1774,13 +1728,10 @@ function form_get_errors() {
  * Form errors higher up in the form structure override deeper errors as well as
  * errors on the element itself.
  *
- * @param array $element
- *   The form element that has the error message filed against it.
- *
- * @return string|null
+ * @return string|NULL
  *   The error message against the given element. NULL if no error was flagged.
  */
-function form_get_error(array $element) {
+function form_get_error($element) {
   $errors = form_set_error();
   $parents = array();
   foreach ($element['#parents'] as $parent) {
@@ -1796,13 +1747,8 @@ function form_get_error(array $element) {
 
 /**
  * Flags an element as having an error.
- *
- * @param array $element
- *   The form element that will have an error flagged.
- * @param string $message
- *   The error message.
  */
-function form_error(array &$element, $message = '') {
+function form_error(&$element, $message = '') {
   form_set_error(implode('][', $element['#parents']), $message);
 }
 
@@ -1816,10 +1762,10 @@ function form_error(array &$element, $message = '') {
  * This is one of the three primary functions that recursively iterates a form
  * array. This one does it for completing the form building process. The other
  * two are _form_validate() (invoked via backdrop_validate_form() and used to
- * invoke validation logic for each element) and backdrop_render() (for
- * rendering each element). Each of these three pipelines provides ample
- * opportunity for modules to customize what happens. For example, during this
- * function's life cycle, the following functions get called for each element:
+ * invoke validation logic for each element) and backdrop_render() (for rendering
+ * each element). Each of these three pipelines provides ample opportunity for
+ * modules to customize what happens. For example, during this function's life
+ * cycle, the following functions get called for each element:
  * - $element['#value_callback']: A function that implements how user input is
  *   mapped to an element's #value property. This defaults to a function named
  *   'form_type_TYPE_value' where TYPE is $element['#type'].
@@ -1856,8 +1802,8 @@ function form_error(array &$element, $message = '') {
  * As stated above, each element's #process functions are executed after its
  * #value has been set. This enables those functions to execute conditional
  * logic based on the current value. However, all of form_builder() runs before
- * backdrop_validate_form() is called, so during #process function execution,
- * the element's #value has not yet been validated, so any code that requires
+ * backdrop_validate_form() is called, so during #process function execution, the
+ * element's #value has not yet been validated, so any code that requires
  * validated values must reside within a submit handler.
  *
  * As a security measure, user input is used for an element's #value only if the
@@ -1901,7 +1847,7 @@ function form_error(array &$element, $message = '') {
  * @return array
  *   The element with it an all of its children processed.
  */
-function form_builder($form_id, array &$element, array &$form_state) {
+function form_builder($form_id, &$element, &$form_state) {
   // Initialize as unprocessed.
   $element['#processed'] = FALSE;
 
@@ -1936,8 +1882,8 @@ function form_builder($form_id, array &$element, array &$form_state) {
     $form_state['complete_form'] = &$element;
 
     // Set a flag if we have a correct form submission. This is always TRUE for
-    // programmed forms coming from backdrop_form_submit(), or if the form_id
-    // coming from the POST data is set and matches the current form_id.
+    // programmed forms coming from backdrop_form_submit(), or if the form_id coming
+    // from the POST data is set and matches the current form_id.
     if ($form_state['programmed'] || (!empty($form_state['input']) && (isset($form_state['input']['form_id']) && ($form_state['input']['form_id'] == $form_id)))) {
       $form_state['process_input'] = TRUE;
       // If the session token was set by backdrop_prepare_form(), ensure that it
@@ -1945,8 +1891,8 @@ function form_builder($form_id, array &$element, array &$form_state) {
       $form_state['invalid_token'] = FALSE;
       if (!empty($element['#token'])) {
         if (empty($form_state['input']['form_token']) || !backdrop_valid_token($form_state['input']['form_token'], $element['#token'])) {
-          // Set an early form error to block certain input processing since
-          // that opens the door for CSRF vulnerabilities.
+          // Set an early form error to block certain input processing since that
+          // opens the door for CSRF vulnerabilities.
           _backdrop_invalid_token_set_form_error();
           // This value is checked in _form_builder_handle_input_element().
           $form_state['invalid_token'] = TRUE;
@@ -2026,7 +1972,7 @@ function form_builder($form_id, array &$element, array &$form_state) {
 
     // Assign a decimal placeholder weight to preserve original array order.
     if (!isset($element[$key]['#weight'])) {
-      $element[$key]['#weight'] = $count / 1000;
+      $element[$key]['#weight'] = $count/1000;
     }
     else {
       // If one of the child elements has a weight then we will need to sort
@@ -2118,16 +2064,8 @@ function form_builder($form_id, array &$element, array &$form_state) {
 
 /**
  * Adds the #name and #value properties of an input element before rendering.
- *
- * @param string $form_id
- *   The unique string identifying the desired form.
- * @param array $element
- *   The form input element to receive the properties, altered by reference.
- * @param array $form_state
- *   A keyed array containing the current state of the form, including
- *   submitted form values; altered by reference.
  */
-function _form_builder_handle_input_element($form_id, array &$element, array &$form_state) {
+function _form_builder_handle_input_element($form_id, &$element, &$form_state) {
   static $safe_core_value_callbacks = array(
     'form_type_token_value',
     'form_type_textarea_value',
@@ -2209,8 +2147,8 @@ function _form_builder_handle_input_element($form_id, array &$element, array &$f
       // distinguish elements having NULL input from elements that were not part
       // of the initially submitted form and can therefore use default values
       // for the latter, if required. Programmatically submitted forms can
-      // submit explicit NULL values when calling backdrop_form_submit(), so we
-      // do not modify $form_state['input'] for them.
+      // submit explicit NULL values when calling backdrop_form_submit(), so we do
+      // not modify $form_state['input'] for them.
       if (!$input_exists && !$form_state['rebuild'] && !$form_state['programmed']) {
         // Add the necessary parent keys to $form_state['input'] and sets the
         // element's input value to NULL.
@@ -2241,15 +2179,13 @@ function _form_builder_handle_input_element($form_id, array &$element, array &$f
     }
     // Load defaults.
     if (!isset($element['#value'])) {
-      // Call #type_value without a second argument to request default_value
-      // handling.
+      // Call #type_value without a second argument to request default_value handling.
       if (function_exists($value_callback)) {
         $element['#value'] = $value_callback($element, FALSE, $form_state);
       }
-      // Final catch. If we haven't set a value yet, use the explicit default
-      // value.
-      // Avoid image buttons (which come with garbage value), so we only get
-      // value for the button actually clicked.
+      // Final catch. If we haven't set a value yet, use the explicit default value.
+      // Avoid image buttons (which come with garbage value), so we only get value
+      // for the button actually clicked.
       if (!isset($element['#value']) && empty($element['#has_garbage_value'])) {
         $element['#value'] = isset($element['#default_value']) ? $element['#default_value'] : '';
       }
@@ -2297,16 +2233,8 @@ function _form_builder_handle_input_element($form_id, array &$element, array &$f
  * key '_triggering_element_value' may also be set to require a match on element
  * value. An example where this is needed is if there are several buttons all
  * named 'op', and only differing in their value.
- *
- * @param array $element
- *   The form input element to check.
- * @param array $form_state
- *   A keyed array containing the current state of the form, including
- *   submitted form values; altered by reference.
- *
- * @return bool
  */
-function _form_element_triggered_scripted_submission(array $element, array &$form_state) {
+function _form_element_triggered_scripted_submission($element, &$form_state) {
   if (!empty($form_state['input']['_triggering_element_name']) && $element['#name'] == $form_state['input']['_triggering_element_name']) {
     if (empty($form_state['input']['_triggering_element_value']) || $form_state['input']['_triggering_element_value'] == $element['#value']) {
       return TRUE;
@@ -2334,16 +2262,8 @@ function _form_element_triggered_scripted_submission(array $element, array &$for
  * other than within the Form API. Form validation and submit handlers needing
  * to know which button was clicked should get that information from
  * $form_state['triggering_element'].
- *
- * @param array $element
- *   The form input element to check.
- * @param array $form_state
- *   A keyed array containing the current state of the form, including
- *   submitted form values; altered by reference.
- *
- * @return bool
  */
-function _form_button_was_clicked(array $element, array &$form_state) {
+function _form_button_was_clicked($element, &$form_state) {
   // First detect normal 'vanilla' button clicks. Traditionally, all
   // standard buttons on a form share the same name (usually 'op'),
   // and the specific return value is used to determine which was
@@ -2377,11 +2297,11 @@ function _form_button_was_clicked(array $element, array &$form_state) {
  * - form_build_id
  * - op
  *
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form, including
  *   submitted form values; altered by reference.
  */
-function form_state_values_clean(array &$form_state) {
+function form_state_values_clean(&$form_state) {
   // Remove internal Form API values.
   unset($form_state['values']['form_id'], $form_state['values']['form_token'], $form_state['values']['form_build_id'], $form_state['values']['op']);
 
@@ -2393,9 +2313,8 @@ function form_state_values_clean(array &$form_state) {
     // the value corresponding to this button.
     // We iterate over the #parents of this button and move a reference to
     // each parent in $form_state['values']. For example, if #parents is:
-    // array('foo', 'bar', 'baz')
+    //   array('foo', 'bar', 'baz')
     // then the corresponding $form_state['values'] part will look like this:
-    // @code
     // array(
     //   'foo' => array(
     //     'bar' => array(
@@ -2403,7 +2322,6 @@ function form_state_values_clean(array &$form_state) {
     //     ),
     //   ),
     // )
-    // @endcode
     // We start by (re)moving 'baz' to $last_parent, so we are able unset it
     // at the end of the iteration. Initially, $values will contain a
     // reference to $form_state['values'], but in the iteration we move the
@@ -2423,19 +2341,19 @@ function form_state_values_clean(array &$form_state) {
 /**
  * Determines the value for an image button form element.
  *
- * @param array $form
+ * @param $form
  *   The form element whose value is being populated.
- * @param mixed $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
- * @param array $form_state
+ * @param $form_state
  *   A keyed array containing the current state of the form.
  *
- * @return mixed
+ * @return
  *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_image_button_value(array $form, $input, array $form_state) {
+function form_type_image_button_value($form, $input, $form_state) {
   if ($input !== FALSE) {
     if (!empty($input)) {
       // If we're dealing with Mozilla or Opera, we're lucky. It will
@@ -2450,7 +2368,7 @@ function form_type_image_button_value(array $form, $input, array $form_state) {
       // in the same spot for its name, with '_x'.
       $input = $form_state['input'];
       foreach (explode('[', $form['#name']) as $element_name) {
-        // Chop off the ] that may exist.
+        // chop off the ] that may exist.
         if (substr($element_name, -1) == ']') {
           $element_name = substr($element_name, 0, -1);
         }
@@ -2471,17 +2389,17 @@ function form_type_image_button_value(array $form, $input, array $form_state) {
 /**
  * Determines the value for a checkbox form element.
  *
- * @param array $element
+ * @param $form
  *   The form element whose value is being populated.
- * @param mixed $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return mixed
+ * @return
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_checkbox_value(array $element, $input = FALSE) {
+function form_type_checkbox_value($element, $input = FALSE) {
   if ($input === FALSE) {
     // Use #default_value as the default value of a checkbox, except change
     // NULL to 0, because _form_builder_handle_input_element() would otherwise
@@ -2515,17 +2433,17 @@ function form_type_checkbox_value(array $element, $input = FALSE) {
 /**
  * Determines the value for a checkboxes form element.
  *
- * @param array $element
+ * @param $element
  *   The form element whose value is being populated.
- * @param array|null|false $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return array
+ * @return
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_checkboxes_value(array $element, $input = FALSE) {
+function form_type_checkboxes_value($element, $input = FALSE) {
   if ($input === FALSE) {
     $value = array();
     $element += array('#default_value' => array());
@@ -2556,17 +2474,17 @@ function form_type_checkboxes_value(array $element, $input = FALSE) {
 /**
  * Form value callback: Determines the value for a #type radios form element.
  *
- * @param array $element
+ * @param $element
  *   The form element whose value is being populated.
- * @param mixed $input
+ * @param $input
  *   (optional) The incoming input to populate the form element. If FALSE, the
  *   element's default value is returned. Defaults to FALSE.
  *
- * @return mixed
+ * @return
  *   The data that will appear in the $element_state['values'] collection for
  *   this element.
  */
-function form_type_radios_value(array &$element, $input = FALSE) {
+function form_type_radios_value(&$element, $input = FALSE) {
   if ($input !== FALSE) {
     // When there's user input (including NULL), return it as the value.
     // However, if NULL is submitted, _form_builder_handle_input_element() will
@@ -2595,17 +2513,17 @@ function form_type_radios_value(array &$element, $input = FALSE) {
 /**
  * Determines the value for a tableselect form element.
  *
- * @param array $element
+ * @param $element
  *   The form element whose value is being populated.
- * @param mixed $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return mixed
+ * @return
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_tableselect_value(array $element, $input = FALSE) {
+function form_type_tableselect_value($element, $input = FALSE) {
   // If $element['#multiple'] == FALSE, then radio buttons are displayed and
   // the default value handling is used.
   if (isset($element['#multiple']) && $element['#multiple']) {
@@ -2631,17 +2549,17 @@ function form_type_tableselect_value(array $element, $input = FALSE) {
 /**
  * Determines the value for a password_confirm form element.
  *
- * @param array $element
+ * @param $element
  *   The form element whose value is being populated.
- * @param mixed $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return array
+ * @return
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_password_confirm_value(array $element, $input = FALSE) {
+function form_type_password_confirm_value($element, $input = FALSE) {
   if ($input === FALSE) {
     $element += array('#default_value' => array());
     return $element['#default_value'] + array('pass1' => '', 'pass2' => '');
@@ -2651,17 +2569,17 @@ function form_type_password_confirm_value(array $element, $input = FALSE) {
 /**
  * Determines the value for a select form element.
  *
- * @param array $element
+ * @param $element
  *   The form element whose value is being populated.
- * @param mixed $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return mixed
+ * @return
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_select_value(array $element, $input = FALSE) {
+function form_type_select_value($element, $input = FALSE) {
   if ($input !== FALSE) {
     if (isset($element['#multiple']) && $element['#multiple']) {
       // If an enabled multi-select submits NULL, it means all items are
@@ -2694,7 +2612,7 @@ function form_type_select_value(array $element, $input = FALSE) {
  *
  * @param array $element
  *   The form element whose value is being populated.
- * @param string|null|false $input
+ * @param mixed $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
@@ -2702,7 +2620,7 @@ function form_type_select_value(array $element, $input = FALSE) {
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_textarea_value(array $element, $input = FALSE) {
+function form_type_textarea_value($element, $input = FALSE) {
   if ($input !== FALSE && $input !== NULL) {
     // This should be a string, but allow other scalars since they might be
     // valid input in programmatic form submissions.
@@ -2713,17 +2631,17 @@ function form_type_textarea_value(array $element, $input = FALSE) {
 /**
  * Determines the value for a textfield form element.
  *
- * @param array $element
+ * @param $element
  *   The form element whose value is being populated.
- * @param string|null|false $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return string
+ * @return
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_textfield_value(array $element, $input = FALSE) {
+function form_type_textfield_value($element, $input = FALSE) {
   if ($input !== FALSE && $input !== NULL) {
     // Equate $input to the form value to ensure it's marked for
     // validation.
@@ -2734,17 +2652,17 @@ function form_type_textfield_value(array $element, $input = FALSE) {
 /**
  * Determines the value for form's token value.
  *
- * @param array $element
+ * @param $element
  *   The form element whose value is being populated.
- * @param mixed $input
+ * @param $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return string
+ * @return
  *   The data that will appear in the $element_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
-function form_type_token_value(array $element, $input = FALSE) {
+function form_type_token_value($element, $input = FALSE) {
   if ($input !== FALSE) {
     return (string) $input;
   }
@@ -2763,7 +2681,7 @@ function form_type_token_value(array $element, $input = FALSE) {
  * you can implement hook_form_FORM_ID_alter() to add a validation function
  * to $form['#validate'].
  *
- * @param array $element
+ * @param $element
  *   The form element that should have its value updated; in most cases you can
  *   just pass in the element from the $form array, although the only component
  *   that is actually used is '#parents'. If constructing yourself, set
@@ -2772,12 +2690,12 @@ function form_type_token_value(array $element, $input = FALSE) {
  *   if you want to update the value of $form['elem1']['elem2'], which should be
  *   stored in $form_state['values']['elem1']['elem2'], you would set
  *   $element['#parents'] = array('elem1','elem2').
- * @param mixed $value
+ * @param $value
  *   The new value for the form element.
- * @param array $form_state
+ * @param $form_state
  *   Form state array where the value change should be recorded.
  */
-function form_set_value(array $element, $value, array &$form_state) {
+function form_set_value($element, $value, &$form_state) {
   backdrop_array_set_nested_value($form_state['values'], $element['#parents'], $value, TRUE);
 }
 
@@ -2788,13 +2706,13 @@ function form_set_value(array $element, $value, array &$form_state) {
  * and multiple options which may return the same value. Associative PHP arrays
  * cannot handle these structures, since they share a common key.
  *
- * @param array $array
+ * @param $array
  *   The form options array to process.
  *
- * @return array
+ * @return
  *   An array with all hierarchical elements flattened to a single array.
  */
-function form_options_flatten(array $array) {
+function form_options_flatten($array) {
   // Always reset static var when first entering the recursion.
   backdrop_static_reset('_form_options_flatten');
   return _form_options_flatten($array);
@@ -2804,13 +2722,8 @@ function form_options_flatten(array $array) {
  * Iterates over an array and returns a flat array with duplicate keys removed.
  *
  * This function also handles cases where objects are passed as array values.
- *
- * @param array $array
- *   Nested array.
- *
- * @return array
  */
-function _form_options_flatten(array $array) {
+function _form_options_flatten($array) {
   $return = &backdrop_static(__FUNCTION__);
 
   foreach ($array as $key => $value) {
@@ -2835,7 +2748,7 @@ function _form_options_flatten(array $array) {
  * automatically preselect the first available option of single (non-multiple)
  * select lists.
  *
- * @param array $element
+ * @param $element
  *   The form element to process. Properties used:
  *   - #multiple: (optional) Indicates whether one or more options can be
  *     selected. Defaults to FALSE.
@@ -2863,7 +2776,7 @@ function _form_options_flatten(array $array) {
  *
  * @see _form_validate()
  */
-function form_process_select(array $element) {
+function form_process_select($element) {
   // #multiple select fields need a special #name.
   if ($element['#multiple']) {
     $element['#attributes']['multiple'] = 'multiple';
@@ -2900,7 +2813,7 @@ function form_process_select(array $element) {
  * $options to an associative array in which the keys are group labels, and the
  * values are associative arrays in the normal $options format.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #options, #description, #extra,
@@ -2908,7 +2821,7 @@ function form_process_select(array $element) {
  *
  * @ingroup themeable
  */
-function theme_select(array $variables) {
+function theme_select($variables) {
   $element = $variables['element'];
   element_set_attributes($element, array('id', 'name', 'size'));
   _form_set_class($element, array('form-select'));
@@ -2955,7 +2868,7 @@ function theme_select(array $variables) {
  * @return string
  *   An HTML string of options and optgroups for use in a select form element.
  */
-function form_select_options(array $element, ?array $choices = NULL) {
+function form_select_options($element, $choices = NULL) {
   if (!isset($choices)) {
     $choices = $element['#options'];
   }
@@ -3015,16 +2928,16 @@ function form_select_options(array $element, ?array $choices = NULL) {
  * As usual with functions that can return array() or FALSE, do not
  * forget to use === and !== if needed.
  *
- * @param array $element
+ * @param $element
  *   The select element to search.
- * @param string $key
+ * @param $key
  *   The key to look for.
  *
- * @return array|false
+ * @return
  *   An array of indexes that match the given $key. Array will be
  *   empty if no elements were found. FALSE if optgroups were found.
  */
-function form_get_options(array $element, $key) {
+function form_get_options($element, $key) {
   $keys = array();
   foreach ($element['#options'] as $index => $choice) {
     if (is_array($choice)) {
@@ -3045,18 +2958,15 @@ function form_get_options(array $element, $key) {
 /**
  * Returns HTML for a fieldset form element and its children.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #attributes, #children, #collapsed, #collapsible,
  *     #description, #id, #title, #value.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_fieldset(array $variables) {
+function theme_fieldset($variables) {
   $element = $variables['element'];
   element_set_attributes($element, array('id'));
   _form_set_class($element, array('form-wrapper'));
@@ -3102,23 +3012,18 @@ function theme_fieldset(array $variables) {
  * Note: The input "name" attribute needs to be sanitized before output, which
  *       is currently done by passing all attributes to backdrop_attributes().
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #required, #return_value, #value, #attributes, #title,
- *     #description.
- *
- * @return string
- *   The rendered HTML output.
+ *     #description
  *
  * @ingroup themeable
  */
-function theme_radio(array $variables) {
+function theme_radio($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'radio';
-  element_set_attributes($element, array(
-    'id', 'name', '#return_value' => 'value',
-  ));
+  element_set_attributes($element, array('id', 'name', '#return_value' => 'value'));
 
   // Use strcmp() to compare the values so that they both get cast to string. If
   // the #options keys mixed numeric and string keys, unexpected things can
@@ -3134,14 +3039,9 @@ function theme_radio(array $variables) {
 
 /**
  * Expand a password_confirm field into two text boxes.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @return array
  */
-function form_process_password_confirm(array $element) {
-  $element['pass1'] = array(
+function form_process_password_confirm($element) {
+  $element['pass1'] =  array(
     '#type' => 'password',
     '#title' => t('New password'),
     '#value' => empty($element['#value']) ? NULL : $element['#value']['pass1'],
@@ -3151,7 +3051,7 @@ function form_process_password_confirm(array $element) {
     '#password_shown' => FALSE,
     '#password_toggle' => FALSE,
   );
-  $element['pass2'] = array(
+  $element['pass2'] =  array(
     '#type' => 'password',
     '#title' => t('Confirm new password'),
     '#value' => empty($element['#value']) ? NULL : $element['#value']['pass2'],
@@ -3173,16 +3073,8 @@ function form_process_password_confirm(array $element) {
 
 /**
  * Validates a password_confirm element.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @param array $element_state
- *   A keyed array containing the current state of the element.
- *
- * @return array
  */
-function password_confirm_validate(array $element, array &$element_state) {
+function password_confirm_validate($element, &$element_state) {
   $pass1 = trim($element['pass1']['#value']);
   $pass2 = trim($element['pass2']['#value']);
   if (strlen($pass1) > 0 || strlen($pass2) > 0) {
@@ -3207,18 +3099,15 @@ function password_confirm_validate(array $element, array &$element_state) {
 /**
  * Returns HTML for a date selection form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #options, #description, #required,
  *     #attributes.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_date(array $variables) {
+function theme_date($variables) {
   $element = $variables['element'];
 
   $attributes = array();
@@ -3235,14 +3124,9 @@ function theme_date(array $variables) {
 
 /**
  * Expands a date element into year, month, and day select elements.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @return array
  */
-function form_process_date(array $element) {
-  // Default to current date.
+function form_process_date($element) {
+  // Default to current date
   if (empty($element['#value'])) {
     $element['#value'] = array(
       'day' => format_date(REQUEST_TIME, 'custom', 'j'),
@@ -3264,8 +3148,6 @@ function form_process_date(array $element) {
 
   // Output multi-selector for date.
   foreach ($order as $type) {
-    $title = '';
-    $options = array();
     switch ($type) {
       case 'day':
         $options = backdrop_map_assoc(range(1, 31));
@@ -3298,11 +3180,8 @@ function form_process_date(array $element) {
 
 /**
  * Validates the date type to prevent invalid dates (e.g., February 30, 2006).
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
  */
-function date_validate(array $element) {
+function date_validate($element) {
   if (!checkdate($element['#value']['month'], $element['#value']['day'], $element['#value']['year'])) {
     form_error($element, t('The specified date is invalid.'));
   }
@@ -3312,12 +3191,6 @@ function date_validate(array $element) {
  * Renders a month name for display.
  *
  * Callback for backdrop_map_assoc() within form_process_date().
- *
- * @param int $month
- *   The number of the month.
- *
- * @return string
- *   The month name.
  */
 function map_month($month) {
   $months = &backdrop_static(__FUNCTION__, array(
@@ -3339,14 +3212,8 @@ function map_month($month) {
 
 /**
  * Returns html5 markup for a date input form element.
- *
- * @param array $variables
- *   An associative array containing the date form element.
- *
- * @return string
- *   The rendered HTML output.
  */
-function theme_html_date(array $variables) {
+function theme_html_date($variables) {
   $element = $variables['element'];
   $attributes = array();
   if (isset($element['#attributes'])) {
@@ -3366,14 +3233,8 @@ function theme_html_date(array $variables) {
 
 /**
  * Returns html5 markup for a time input form element.
- *
- * @param array $variables
- *   An associative array containing the time form element.
- *
- * @return string
- *   The rendered HTML output.
  */
-function theme_html_time(array $variables) {
+function theme_html_time($variables) {
   $element = $variables['element'];
   $attributes = array();
   if (isset($element['#attributes'])) {
@@ -3400,14 +3261,8 @@ function theme_html_time(array $variables) {
 
 /**
  * Returns html5 markup for a combined date and time form element.
- *
- * @param array $variables
- *   An associative array containing the date and time form element.
- *
- * @return string
- *   The rendered HTML output.
  */
-function theme_html_datetime(array $variables) {
+function theme_html_datetime($variables) {
   $element = $variables['element'];
   $attributes = array();
   if (isset($element['#id'])) {
@@ -3422,13 +3277,8 @@ function theme_html_datetime(array $variables) {
 
 /**
  * Combine html_date and html_time form elements.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @return array
  */
-function form_process_html_datetime(array $element) {
+function form_process_html_datetime($element) {
   $value = $element['#value'];
   // Conversion to a timestamp has happened, possibly in a preview.
   // Get it back into an array for the form.
@@ -3468,13 +3318,8 @@ function form_process_html_datetime(array $element) {
 
 /**
  * Validate a date string.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function html_date_validate(array $element, array &$form_state) {
+function html_date_validate($element, &$form_state) {
   $date = $element['#value'];
   if (!empty($date)) {
     $valid_date = FALSE;
@@ -3493,16 +3338,8 @@ function html_date_validate(array $element, array &$form_state) {
 
 /**
  * Element value callback for html_date and html_time elements.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @param mixed $input
- *   An array of date and time.
- *
- * @return array
  */
-function html_date_or_time_value_callback(array $element, $input = FALSE, array &$form_state = array()) {
+function html_date_or_time_value_callback($element, $input = FALSE, &$form_state = array()) {
   $return = '';
   if ($input !== FALSE) {
     $return = $input;
@@ -3524,13 +3361,8 @@ function html_date_or_time_value_callback(array $element, $input = FALSE, array 
 
 /**
  * Validate a time string.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function html_time_validate(array $element, array &$form_state) {
+function html_time_validate($element, &$form_state) {
   $time = $element['#value'];
   if (!empty($time)) {
     // Pad time if seconds were omitted because of the step attribute,
@@ -3554,13 +3386,8 @@ function html_time_validate(array $element, array &$form_state) {
 
 /**
  * Validate a combined date and time array.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function html_datetime_validate(array $element, array &$form_state) {
+function html_datetime_validate($element, &$form_state) {
   // Validation of parts actually happens in child fields.
   if (is_array($element['#value'])) {
     // If either is set, both are needed.
@@ -3577,11 +3404,8 @@ function html_datetime_validate(array $element, array &$form_state) {
 
 /**
  * Sets the value for a weight element, with zero as a default.
- *
- * @param array $form
- *   An associative array containing the structure of the form.
  */
-function weight_value(array &$form) {
+function weight_value(&$form) {
   if (isset($form['#default_value'])) {
     $form['#value'] = $form['#default_value'];
   }
@@ -3592,13 +3416,8 @@ function weight_value(array &$form) {
 
 /**
  * Expands a radios element into individual radio elements.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @return array
  */
-function form_process_radios(array $element) {
+function form_process_radios($element) {
   if (count($element['#options']) > 0) {
     $weight = 0;
     foreach ($element['#options'] as $key => $choice) {
@@ -3634,22 +3453,17 @@ function form_process_radios(array $element) {
 /**
  * Returns HTML for a checkbox form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #id, #name, #attributes, #checked, #return_value.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_checkbox(array $variables) {
+function theme_checkbox($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'checkbox';
-  element_set_attributes($element, array(
-    'id', 'name', '#return_value' => 'value',
-  ));
+  element_set_attributes($element, array('id', 'name', '#return_value' => 'value'));
 
   // Unchecked checkbox has #value of integer 0.
   if (!empty($element['#checked'])) {
@@ -3665,13 +3479,8 @@ function theme_checkbox(array $variables) {
  * is set.
  *
  * This is used as a pre render function for checkboxes and radios.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @return array
  */
-function form_pre_render_conditional_form_element(array $element) {
+function form_pre_render_conditional_form_element($element) {
   $t = get_t();
   // Set the element's title attribute to show #title as a tooltip, if needed.
   if (isset($element['#title']) && $element['#title_display'] == 'attribute') {
@@ -3709,15 +3518,8 @@ function form_pre_render_conditional_form_element(array $element) {
 
 /**
  * Sets the #checked property of a checkbox element.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
- *
- * @return array
  */
-function form_process_checkbox(array $element, array $form_state) {
+function form_process_checkbox($element, $form_state) {
   $value = $element['#value'];
   $return_value = $element['#return_value'];
   // On form submission, the #value of an available and enabled checked
@@ -3743,13 +3545,8 @@ function form_process_checkbox(array $element, array $form_state) {
 
 /**
  * Processes a checkboxes form element.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @return array
  */
-function form_process_checkboxes(array $element) {
+function form_process_checkboxes($element) {
   $value = is_array($element['#value']) ? $element['#value'] : array();
   $element['#tree'] = TRUE;
   if (count($element['#options']) > 0) {
@@ -3788,25 +3585,23 @@ function form_process_checkboxes(array $element) {
 /**
  * Processes a form actions container element.
  *
- * @param array $element
+ * @param $element
  *   An associative array containing the properties and children of the
  *   form actions container.
- * @param array $form_state
+ * @param $form_state
  *   The $form_state array for the form this element belongs to.
  *
- * @return array
+ * @return
  *   The processed element.
  */
-function form_process_actions(array $element, array &$form_state) {
+function form_process_actions($element, &$form_state) {
   $element['#attributes']['class'][] = 'form-actions';
 
   $first_button = NULL;
   $primary_set = FALSE;
   foreach (element_children($element, TRUE) as $key) {
     // Don't add automatic classes to non-buttons.
-    if (!isset($element[$key]['#type']) || !in_array($element[$key]['#type'], array(
-      'button', 'submit',
-    ))) {
+    if (!isset($element[$key]['#type']) || !in_array($element[$key]['#type'], array('button', 'submit'))) {
       continue;
     }
 
@@ -3835,16 +3630,16 @@ function form_process_actions(array $element, array &$form_state) {
 /**
  * Processes a form button element.
  *
- * @param array $element
+ * @param $element
  *   An associative array containing the properties and children of the
  *   form button.
- * @param array $form_state
+ * @param $form_state
  *   The $form_state array for the form this element belongs to.
  *
- * @return array
+ * @return
  *   The processed element.
  */
-function form_process_button(array $element, array &$form_state) {
+function form_process_button($element, &$form_state) {
   // We normally want to add backdrop.form so that the double submit protection
   // can be added to the site.
   $element['#attached']['library'][] = array('system', 'backdrop.form');
@@ -3854,16 +3649,16 @@ function form_process_button(array $element, array &$form_state) {
 /**
  * Processes a container element.
  *
- * @param array $element
+ * @param $element
  *   An associative array containing the properties and children of the
  *   container.
- * @param array $form_state
+ * @param $form_state
  *   The $form_state array for the form this element belongs to.
  *
- * @return array
+ * @return
  *   The processed element.
  */
-function form_process_container(array $element, array &$form_state) {
+function form_process_container($element, &$form_state) {
   // Generate the ID of the element if it's not explicitly given.
   if (!array_key_exists('#id', $element)) {
     $element['#id'] = backdrop_html_id(implode('-', $element['#parents']) . '-wrapper');
@@ -3884,17 +3679,14 @@ function form_process_container(array $element, array &$form_state) {
  * See the @link https://docs.backdropcms.org/form_api#theme_wrappers Form API reference @endlink
  * for more information on the #theme_wrappers render array property.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #id, #attributes, #children.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_container(array $variables) {
+function theme_container($variables) {
   $element = $variables['element'];
   // Ensure #attributes is set, while preserving any existing attribute(s).
   $element += array('#attributes' => array());
@@ -3941,7 +3733,7 @@ function theme_container(array $variables) {
  * @return array
  *   The processed element.
  */
-function form_process_details(array $element, array &$form_state) {
+function form_process_details($element, &$form_state) {
   // Generate the ID of the element if it's not explicitly given.
   if (!array_key_exists('#id', $element)) {
     $element['#id'] = backdrop_html_id(implode('-', $element['#parents']) . '-wrapper');
@@ -3966,7 +3758,7 @@ function form_process_details(array $element, array &$form_state) {
  *
  * @ingroup themeable
  */
-function theme_details(array $variables) {
+function theme_details($variables) {
   $element = $variables['element'];
   // Ensure #attributes is set.
   $element += array('#attributes' => array());
@@ -4003,7 +3795,7 @@ function theme_details(array $variables) {
 /**
  * Returns HTML for a table with radio buttons or checkboxes.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties and children of
  *     the tableselect element. Properties used: #header, #options, #empty,
@@ -4051,7 +3843,7 @@ function theme_details(array $variables) {
  *
  * @ingroup themeable
  */
-function theme_tableselect(array $variables) {
+function theme_tableselect($variables) {
   $element = $variables['element'];
   $rows = array();
   $header = $element['#header'];
@@ -4090,25 +3882,20 @@ function theme_tableselect(array $variables) {
       array_unshift($header, '');
     }
   }
-  return theme('table', array(
-    'header' => $header,
-    'rows' => $rows,
-    'empty' => $element['#empty'],
-    'attributes' => $element['#attributes'],
-  ));
+  return theme('table', array('header' => $header, 'rows' => $rows, 'empty' => $element['#empty'], 'attributes' => $element['#attributes']));
 }
 
 /**
  * Creates checkbox or radio elements to populate a tableselect table.
  *
- * @param array $element
+ * @param $element
  *   An associative array containing the properties and children of the
  *   tableselect element.
  *
- * @return array
+ * @return
  *   The processed element.
  */
-function form_process_tableselect(array $element) {
+function form_process_tableselect($element) {
 
   if ($element['#multiple']) {
     $value = is_array($element['#value']) ? $element['#value'] : array();
@@ -4181,7 +3968,7 @@ function form_process_tableselect(array $element) {
 /**
  * Processes a machine-readable name form element.
  *
- * @param array $element
+ * @param $element
  *   The form element to process. Properties used:
  *   - #machine_name: An associative array containing:
  *     - exists: A function name to invoke for checking whether a submitted
@@ -4215,7 +4002,7 @@ function form_process_tableselect(array $element) {
  * @return array
  *   The expanded $element populated with defaults.
  */
-function form_process_machine_name(array $element, array &$form_state) {
+function form_process_machine_name($element, &$form_state) {
   // Apply default form element properties.
   $element += array(
     '#title' => t('Machine-readable name'),
@@ -4289,14 +4076,8 @@ function form_process_machine_name(array $element, array &$form_state) {
  * Form element validation handler for machine_name elements.
  *
  * Note that #maxlength is validated by _form_validate() already.
- *
- * @param array $element
- *   An associative array containing the properties and children of the
- *   machine name element.
- * @param array $form_state
- *   The $form_state array for the form this machine name belongs to.
  */
-function form_validate_machine_name(array &$element, array &$form_state) {
+function form_validate_machine_name(&$element, &$form_state) {
   // Verify that the machine name not only consists of replacement tokens.
   if (preg_match('@^' . $element['#machine_name']['replace'] . '+$@', $element['#value'])) {
     form_error($element, t('The machine-readable name must contain unique characters.'));
@@ -4332,17 +4113,17 @@ function form_validate_machine_name(array &$element, array &$form_state) {
 /**
  * Arranges fieldsets into groups.
  *
- * @param array $element
+ * @param $element
  *   An associative array containing the properties and children of the
  *   fieldset. Note that $element must be taken by reference here, so processed
  *   child elements are taken over into $form_state.
- * @param array $form_state
+ * @param $form_state
  *   The $form_state array for the form this fieldset belongs to.
  *
- * @return array
+ * @return
  *   The processed element.
  */
-function form_process_fieldset(array &$element, array &$form_state) {
+function form_process_fieldset(&$element, &$form_state) {
   $parents = implode('][', $element['#parents']);
 
   // Each fieldset forms a new group. The #type 'vertical_tabs' basically only
@@ -4366,7 +4147,7 @@ function form_process_fieldset(array &$element, array &$form_state) {
     $element['#attributes']['class'] = array();
   }
 
-  // Collapsible fieldsets.
+  // Collapsible fieldsets
   if (!empty($element['#collapsible'])) {
     $element['#attached']['library'][] = array('system', 'backdrop.collapse');
     $element['#attributes']['class'][] = 'collapsible';
@@ -4381,14 +4162,14 @@ function form_process_fieldset(array &$element, array &$form_state) {
 /**
  * Adds members of this group as actual elements for rendering.
  *
- * @param array $element
+ * @param $element
  *   An associative array containing the properties and children of the
  *   fieldset.
  *
- * @return array
+ * @return
  *   The modified element with all group members.
  */
-function form_pre_render_fieldset(array $element) {
+function form_pre_render_fieldset($element) {
   // Fieldsets may be rendered outside of a Form API context.
   if (!isset($element['#parents']) || !isset($element['#groups'])) {
     return $element;
@@ -4437,16 +4218,16 @@ function form_pre_render_fieldset(array $element) {
 /**
  * Creates a group formatted as vertical tabs.
  *
- * @param array $element
+ * @param $element
  *   An associative array containing the properties and children of the
  *   fieldset.
- * @param array $form_state
+ * @param $form_state
  *   The $form_state array for the form this vertical tab widget belongs to.
  *
- * @return array
+ * @return
  *   The processed element.
  */
-function form_process_vertical_tabs(array $element, array &$form_state) {
+function form_process_vertical_tabs($element, &$form_state) {
   // Inject a new fieldset as child, so that form_process_fieldset() processes
   // this fieldset like any other fieldset.
   $element['group'] = array(
@@ -4474,17 +4255,14 @@ function form_process_vertical_tabs(array $element, array &$form_state) {
 /**
  * Returns HTML for an element's children fieldsets as vertical tabs.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties and children of
  *     the fieldset. Properties used: #children.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_vertical_tabs(array $variables) {
+function theme_vertical_tabs($variables) {
   $element = $variables['element'];
   // Add required JavaScript and Stylesheet.
   backdrop_add_library('system', 'backdrop.vertical-tabs');
@@ -4497,34 +4275,28 @@ function theme_vertical_tabs(array $variables) {
 /**
  * Returns HTML for a submit button form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #attributes, #button_type, #name, #value.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_submit(array $variables) {
+function theme_submit($variables) {
   return theme('button', $variables['element']);
 }
 
 /**
  * Returns HTML for a button form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #attributes, #button_type, #name, #value.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_button(array $variables) {
+function theme_button($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'submit';
   element_set_attributes($element, array('id', 'name', 'value'));
@@ -4540,17 +4312,14 @@ function theme_button(array $variables) {
 /**
  * Returns HTML for an image button form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #attributes, #button_type, #name, #value, #title, #src.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_image_button(array $variables) {
+function theme_image_button($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'image';
   element_set_attributes($element, array('id', 'name', 'value'));
@@ -4572,17 +4341,14 @@ function theme_image_button(array $variables) {
 /**
  * Returns HTML for a hidden form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #name, #value, #attributes.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_hidden(array $variables) {
+function theme_hidden($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'hidden';
   element_set_attributes($element, array('name', 'value'));
@@ -4592,13 +4358,13 @@ function theme_hidden(array $variables) {
 /**
  * Process function to prepare autocomplete data.
  *
- * @param array $element
+ * @param $element
  *   A textfield or other element with a #autocomplete_path.
  *
  * @return array
  *   The processed form element.
  */
-function form_process_autocomplete(array $element) {
+function form_process_autocomplete($element) {
   $element['#autocomplete_input'] = array();
   // Access to the autocomplete path is not checked here. The access callback
   // for the path is checked on each autocomplete request, along with the token
@@ -4610,8 +4376,7 @@ function form_process_autocomplete(array $element) {
     // of the site to do this themselves using hook_url_outbound_alter() (see
     // url()) but since this code is forcing non-clean URLs on sites that don't
     // normally use them, it is done here instead.
-    $element['#autocomplete_input']['#url_value'] = url($element['#autocomplete_path'], array(
-      'absolute' => TRUE, 'clean' => FALSE, 'script' => 'index.php'));
+    $element['#autocomplete_input']['#url_value'] = url($element['#autocomplete_path'], array('absolute' => TRUE, 'clean' => FALSE, 'script' => 'index.php'));
     // Include a token that is sent with each autocomplete request, so that the
     // autocomplete callback may verify the request came from this form.
     $element['#autocomplete_input']['#token'] = backdrop_get_autocomplete_token($element['#autocomplete_path']);
@@ -4622,23 +4387,18 @@ function form_process_autocomplete(array $element) {
 /**
  * Returns HTML for a textfield form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #size, #maxlength,
  *     #placeholder, #required, #attributes, #autocomplete_path.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_textfield(array $variables) {
+function theme_textfield($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'text';
-  element_set_attributes($element, array(
-    'id', 'name', 'value', 'size', 'maxlength', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'value', 'size', 'maxlength', 'placeholder'));
   _form_set_class($element, array('form-text'));
 
   $extra = '';
@@ -4666,23 +4426,18 @@ function theme_textfield(array $variables) {
 /**
  * Returns HTML for an email form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #size, #maxlength,
  *     #placeholder, #required, #attributes, #autocomplete_path.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_email(array $variables) {
+function theme_email($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'email';
-  element_set_attributes($element, array(
-    'id', 'name', 'value', 'size', 'maxlength', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'value', 'size', 'maxlength', 'placeholder'));
   _form_set_class($element, array('form-email'));
 
   $extra = '';
@@ -4711,13 +4466,8 @@ function theme_email(array $variables) {
  * Form element validation handler for #type 'email'.
  *
  * Note that #maxlength and #required is validated by _form_validate() already.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function form_validate_email(array &$element, array &$form_state) {
+function form_validate_email(&$element, &$form_state) {
   $value = trim($element['#value']);
   form_set_value($element, $value, $form_state);
 
@@ -4729,23 +4479,18 @@ function form_validate_email(array &$element, array &$form_state) {
 /**
  * Returns HTML for a search form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #size, #maxlength,
  *     #placeholder, #required, #attributes, #autocomplete_path.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_search(array $variables) {
+function theme_search($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'search';
-  element_set_attributes($element, array(
-    'id', 'name', 'value', 'size', 'maxlength', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'value', 'size', 'maxlength', 'placeholder'));
   _form_set_class($element, array('form-search'));
 
   $extra = '';
@@ -4773,23 +4518,18 @@ function theme_search(array $variables) {
 /**
  * Returns HTML for a tel form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #size, #maxlength,
  *     #placeholder, #required, #attributes, #autocomplete_path.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_tel(array $variables) {
+function theme_tel($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'tel';
-  element_set_attributes($element, array(
-    'id', 'name', 'value', 'size', 'maxlength', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'value', 'size', 'maxlength', 'placeholder'));
   _form_set_class($element, array('form-tel'));
 
   $extra = '';
@@ -4817,23 +4557,18 @@ function theme_tel(array $variables) {
 /**
  * Returns HTML for a URL form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #size, #maxlength,
  *     #placeholder, #required, #attributes, #autocomplete_path.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_url(array $variables) {
+function theme_url($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'url';
-  element_set_attributes($element, array(
-    'id', 'name', 'value', 'size', 'maxlength', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'value', 'size', 'maxlength', 'placeholder'));
   _form_set_class($element, array('form-url'));
 
   $extra = '';
@@ -4862,13 +4597,8 @@ function theme_url(array $variables) {
  * Form element validation handler for #type 'url'.
  *
  * Note that #maxlength and #required is validated by _form_validate() already.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function form_validate_url(array &$element, array &$form_state) {
+function form_validate_url(&$element, &$form_state) {
   $value = trim($element['#value']);
   form_set_value($element, $value, $form_state);
 
@@ -4879,13 +4609,8 @@ function form_validate_url(array &$element, array &$form_state) {
 
 /**
  * Form element validation handler for #type 'color'.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function form_validate_color(array &$element, array &$form_state) {
+function form_validate_color(&$element, &$form_state) {
   $value = trim($element['#value']);
 
   // Default to black if no value is given.
@@ -4907,17 +4632,14 @@ function form_validate_color(array &$element, array &$form_state) {
 /**
  * Returns HTML for a color form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #attributes.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_color(array $variables) {
+function theme_color($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'color';
   element_set_attributes($element, array('id', 'name', 'value'));
@@ -4929,24 +4651,18 @@ function theme_color(array $variables) {
 /**
  * Returns HTML for a number form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #size, #min, #max,
  *     #placeholder, #required, #attributes, #step.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_number(array $variables) {
+function theme_number($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'number';
-  element_set_attributes($element, array(
-    'id', 'name', 'value', 'size', 'step',
-    'min', 'max', 'maxlength', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'value', 'size', 'step', 'min', 'max', 'maxlength', 'placeholder'));
   _form_set_class($element, array('form-number'));
 
   return '<input' . backdrop_attributes($element['#attributes']) . ' />' . backdrop_render_children($element);
@@ -4956,13 +4672,8 @@ function theme_number(array $variables) {
  * Form element validation handler for #type 'number'.
  *
  * Note that #required is validated by _form_validate() already.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- * @param array $form_state
- *   A keyed array containing the current state of the form.
  */
-function form_validate_number(array &$element, array &$form_state) {
+function form_validate_number(&$element, &$form_state) {
   $value = $element['#value'];
   if ($value === '') {
     return;
@@ -4974,9 +4685,7 @@ function form_validate_number(array &$element, array &$form_state) {
   // should prevent this but themers could override element implementation. Same
   // goes for min/max/step validation below.
   if (!is_numeric($value)) {
-    form_error($element, t('The value for %name must be numeric.', array(
-      '%name' => $name,
-    )));
+    form_error($element, t('The value for %name must be numeric.', array('%name' => $name)));
     return;
   }
 
@@ -5020,24 +4729,19 @@ function form_validate_number(array &$element, array &$form_state) {
 /**
  * Returns HTML for a range form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #min, #max, #placeholder,
  *     #required, #attributes, #step.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_range(array $variables) {
+function theme_range($variables) {
   $element = $variables['element'];
 
   $element['#attributes']['type'] = 'range';
-  element_set_attributes($element, array(
-    'id', 'name', 'value', 'step', 'min', 'max', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'value', 'step', 'min', 'max', 'placeholder'));
   _form_set_class($element, array('form-range'));
 
   $output = '<input' . backdrop_attributes($element['#attributes']) . ' />';
@@ -5048,17 +4752,14 @@ function theme_range(array $variables) {
 /**
  * Returns HTML for a form.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
- *     Properties used: #action, #method, #attributes, #children.
- *
- * @return string
- *   The rendered HTML output.
+ *     Properties used: #action, #method, #attributes, #children
  *
  * @ingroup themeable
  */
-function theme_form(array $variables) {
+function theme_form($variables) {
   $element = $variables['element'];
   if (isset($element['#action'])) {
     $element['#attributes']['action'] = backdrop_strip_dangerous_protocols($element['#action']);
@@ -5074,22 +4775,17 @@ function theme_form(array $variables) {
 /**
  * Returns HTML for a textarea form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #rows, #cols,
- *     #placeholder, #required, #attributes, #resizable.
- *
- * @return string
- *   The rendered HTML output.
+ *     #placeholder, #required, #attributes, #resizable
  *
  * @ingroup themeable
  */
-function theme_textarea(array $variables) {
+function theme_textarea($variables) {
   $element = $variables['element'];
-  element_set_attributes($element, array(
-    'id', 'name', 'rows', 'cols', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'rows', 'cols', 'placeholder'));
   _form_set_class($element, array('form-textarea'));
 
   $wrapper_attributes = array(
@@ -5123,25 +4819,20 @@ function theme_textarea(array $variables) {
 /**
  * Returns HTML for a password form element.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #value, #description, #size, #maxlength,
  *     #placeholder, #required, #attributes.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_password(array $variables) {
+function theme_password($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'password';
   $element['#attributes']['spellcheck'] = !empty($element['#attributes']['spellcheck']) ? $element['#attributes']['spellcheck'] : 'false';
 
-  element_set_attributes($element, array(
-    'id', 'name', 'size', 'maxlength', 'placeholder',
-  ));
+  element_set_attributes($element, array('id', 'name', 'size', 'maxlength', 'placeholder'));
   _form_set_class($element, array('form-text'));
 
   return '<input' . backdrop_attributes($element['#attributes']) . ' />';
@@ -5149,19 +4840,13 @@ function theme_password(array $variables) {
 
 /**
  * Expands a weight element into a select element.
- *
- * @param array $element
- *   An associative array containing the structure of the current element.
- *
- * @return array
  */
-function form_process_weight(array $element) {
+function form_process_weight($element) {
   $element['#is_weight'] = TRUE;
 
   // If the number of options is small enough, use a select field.
   if ($element['#delta'] <= BACKDROP_WEIGHT_SELECT_MAX) {
     $element['#type'] = 'select';
-    $weights = array();
     for ($n = (-1 * $element['#delta']); $n <= $element['#delta']; $n++) {
       $weights[$n] = $n;
     }
@@ -5185,18 +4870,15 @@ function form_process_weight(array $element) {
  * For assistance with handling the uploaded file correctly, see the API
  * provided by file.inc.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #title, #name, #size, #description, #required,
  *     #attributes.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_file(array $variables) {
+function theme_file($variables) {
   $element = $variables['element'];
   $element['#attributes']['type'] = 'file';
   element_set_attributes($element, array('id', 'name', 'size'));
@@ -5269,12 +4951,9 @@ function form_process_file($element) {
  *     Properties used: #type, #name, #title, #title_display, #id, #required,
  *     #description, #description_display, #children.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_form_element(array $variables) {
+function theme_form_element($variables) {
   $element = &$variables['element'];
 
   // This function is invoked as theme wrapper, but the rendered form element
@@ -5299,9 +4978,7 @@ function theme_form_element(array $variables) {
     }
   }
   if (!empty($element['#name'])) {
-    $attributes['class'][] = 'form-item-' . strtr($element['#name'], array(
-      ' ' => '-', '_' => '-', '[' => '-', ']' => '',
-    ));
+    $attributes['class'][] = 'form-item-' . strtr($element['#name'], array(' ' => '-', '_' => '-', '[' => '-', ']' => ''));
   }
   // Add a class for disabled elements to facilitate cross-browser styling.
   if (!empty($element['#attributes']['disabled'])) {
@@ -5369,16 +5046,13 @@ function theme_form_element(array $variables) {
 /**
  * Returns HTML for a marker for required form elements.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_form_required_marker(array $variables) {
+function theme_form_required_marker($variables) {
   // This is also used in the installer, pre-database setup.
   $t = get_t();
   $attributes = array(
@@ -5404,18 +5078,15 @@ function theme_form_required_marker(array $variables) {
  * required. That is especially important for screenreader users to know
  * which field is required.
  *
- * @param array $variables
+ * @param $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
  *     Properties used: #required, #title, #id, #value, #description,
  *     #label_for.
  *
- * @return string
- *   The rendered HTML output.
- *
  * @ingroup themeable
  */
-function theme_form_element_label(array $variables) {
+function theme_form_element_label($variables) {
   $element = $variables['element'];
   // This is also used in the installer, pre-database setup.
   $t = get_t();
@@ -5452,10 +5123,7 @@ function theme_form_element_label(array $variables) {
   }
 
   // The leading whitespace helps visually separate fields from inline labels.
-  return ' <label' . backdrop_attributes($attributes) . '>' . $t('!title !required', array(
-    '!title' => $title,
-    '!required' => $required,
-  )) . "</label>\n";
+  return ' <label' . backdrop_attributes($attributes) . '>' . $t('!title !required', array('!title' => $title, '!required' => $required)) . "</label>\n";
 }
 
 /**
@@ -5469,9 +5137,6 @@ function theme_form_element_label(array $variables) {
  * @param array $variables
  *   An associative array containing:
  *   - element: An associative array containing the properties of the element.
- *
- * @return string
- *   The rendered HTML output.
  *
  * @since 1.30.0 Function added.
  *
@@ -5500,12 +5165,12 @@ function theme_form_element_description(array $variables) {
  *
  * Adds 'required' and 'error' classes as needed.
  *
- * @param array $element
+ * @param $element
  *   The form element.
- * @param array $class
+ * @param $name
  *   Array of new class names to be added.
  */
-function _form_set_class(array &$element, array $class = array()) {
+function _form_set_class(&$element, $class = array()) {
   if (!empty($class)) {
     if (!isset($element['#attributes']['class'])) {
       $element['#attributes']['class'] = array();
@@ -5653,7 +5318,7 @@ function _form_set_class(array &$element, array $class = array()) {
  * 'finished' callback. Batch sets are processed sequentially, with the progress
  * bar starting afresh for each new set.
  *
- * @param array $batch_definition
+ * @param $batch_definition
  *   An associative array defining the batch, with the following elements (all
  *   are optional except as noted):
  *   - operations: (required) Array of operations to be performed, where each
@@ -5687,7 +5352,7 @@ function _form_set_class(array &$element, array $class = array()) {
  *   - url_options: options passed to url() when constructing redirect URLs for
  *     the batch.
  */
-function batch_set(array $batch_definition) {
+function batch_set($batch_definition) {
   if ($batch_definition) {
     $batch =& batch_get();
 
@@ -5754,13 +5419,13 @@ function batch_set(array $batch_definition) {
  * This function is generally not needed in form submit handlers;
  * Form API takes care of batches that were set during form submission.
  *
- * @param string|null $redirect
- *   (Optional) Path to redirect to when the batch has finished processing.
- * @param string $url
- *   (Optional - should only be used for separate scripts like update.php).
+ * @param $redirect
+ *   (optional) Path to redirect to when the batch has finished processing.
+ * @param $url
+ *   (optional - should only be used for separate scripts like update.php)
  *   URL of the batch processing page.
- * @param string $redirect_callback
- *   (Optional) Specify a function to be called to redirect to the progressive
+ * @param $redirect_callback
+ *   (optional) Specify a function to be called to redirect to the progressive
  *   processing page. By default backdrop_goto() will be used to redirect to a
  *   page which will do the progressive page. Specifying another function will
  *   allow the progressive processing to be processed differently.
@@ -5771,7 +5436,7 @@ function batch_process($redirect = NULL, $url = 'batch', $redirect_callback = 'b
   backdrop_theme_initialize();
 
   if (isset($batch)) {
-    // Add process information.
+    // Add process information
     $process_info = array(
       'current_set' => 0,
       'progressive' => TRUE,
@@ -5804,18 +5469,10 @@ function batch_process($redirect = NULL, $url = 'batch', $redirect_callback = 'b
       // Now that we have a batch id, we can generate the redirection link in
       // the generic error message.
       $t = get_t();
-      $batch['error_message'] = $t('Please continue to <a href="@error_url">the error page</a>', array(
-        '@error_url' => url($url, array(
-          'query' => array(
-            'id' => $batch['id'],
-            'op' => 'finished',
-          ),
-        )),
-      ));
+      $batch['error_message'] = $t('Please continue to <a href="@error_url">the error page</a>', array('@error_url' => url($url, array('query' => array('id' => $batch['id'], 'op' => 'finished')))));
 
-      // Clear the way for the backdrop_goto() redirection to the batch
-      // processing page, by saving and unsetting the 'destination', if there is
-      // any.
+      // Clear the way for the backdrop_goto() redirection to the batch processing
+      // page, by saving and unsetting the 'destination', if there is any.
       if (isset($_GET['destination'])) {
         $batch['destination'] = $_GET['destination'];
         unset($_GET['destination']);
@@ -5831,16 +5488,12 @@ function batch_process($redirect = NULL, $url = 'batch', $redirect_callback = 'b
         ))
         ->execute();
 
-      // Set the batch number in the session to guarantee that it will stay
-      // alive.
+      // Set the batch number in the session to guarantee that it will stay alive.
       $_SESSION['batches'][$batch['id']] = TRUE;
 
       // Redirect for processing.
       if ($function = $batch['redirect_callback']) {
-        $function($batch['url'], array('query' => array(
-          'op' => 'start',
-          'id' => $batch['id'],
-        )));
+        $function($batch['url'], array('query' => array('op' => 'start', 'id' => $batch['id'])));
       }
     }
     else {
@@ -5854,17 +5507,14 @@ function batch_process($redirect = NULL, $url = 'batch', $redirect_callback = 'b
 
 /**
  * Retrieves the current batch.
- *
- * @return array
  */
 function &batch_get() {
-  // Not backdrop_static(), because Batch API operates at a lower level than
-  // most use-cases for resetting static variables, and we specifically do not
-  // want a global backdrop_static_reset() resetting the batch information.
-  // Functions that are part of the Batch API and need to reset the batch
-  // information may call batch_get() and manipulate the result by reference.
-  // Functions that are not part of the Batch API can also do this, but
-  // shouldn't.
+  // Not backdrop_static(), because Batch API operates at a lower level than most
+  // use-cases for resetting static variables, and we specifically do not want a
+  // global backdrop_static_reset() resetting the batch information. Functions
+  // that are part of the Batch API and need to reset the batch information may
+  // call batch_get() and manipulate the result by reference. Functions that are
+  // not part of the Batch API can also do this, but shouldn't.
   static $batch = array();
   return $batch;
 }
@@ -5875,15 +5525,15 @@ function &batch_get() {
  * Depending on whether the batch is progressive or not, the BatchQueue or
  * BatchMemoryQueue handler classes will be used.
  *
- * @param array $batch
+ * @param $batch
  *   The batch array.
- * @param string $set_id
+ * @param $set_id
  *   The id of the set to process.
  *
- * @return void
+ * @return
  *   The name and class of the queue are added by reference to the batch set.
  */
-function _batch_populate_queue(array &$batch, $set_id) {
+function _batch_populate_queue(&$batch, $set_id) {
   $batch_set = &$batch['sets'][$set_id];
 
   if (isset($batch_set['operations'])) {
@@ -5907,13 +5557,13 @@ function _batch_populate_queue(array &$batch, $set_id) {
 /**
  * Returns a queue object for a batch set.
  *
- * @param array $batch_set
+ * @param $batch_set
  *   The batch set.
  *
  * @return BatchQueue
  *   The queue object.
  */
-function _batch_queue(array $batch_set) {
+function _batch_queue($batch_set) {
   static $queues;
 
   // The class autoloader is not available when running update.php, so make
