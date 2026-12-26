@@ -523,7 +523,7 @@ function image_save(stdClass $image, $destination = NULL) {
  *   'RGBA', '#RRGGBB', 'RRGGBB', '#RRGGBBAA', 'RRGGBBAA' or '0xRRGGBBAA'. The
  *   color is passed by reference to tidy up the string for consistency.
  *
- * @return array
+ * @return array|false
  *   An associative array with 'red', 'green', 'blue' and 'alpha' as keys and
  *   corresponding color decimal integer as values or FALSE on an invalid color
  *   hex string.
@@ -640,7 +640,7 @@ function image_add_svg_attributes($svg_content, array $attributes) {
  * @param string $uri
  *   The URI or path to an SVG image.
  *
- * @return array|FALSE
+ * @return array|false
  *   An array containing the keys "width" and "height" as integer values. If the
  *   image is an SVG but no set dimensions are available, these keys will have
  *   NULL values. If the image is not an SVG, or the SVG file is empty or
