@@ -593,6 +593,13 @@ function layout_flexible_template_edit_row_form($form, &$form_state, LayoutFlexi
     '#description' => t('Separate multiple classes with spaces.'),
   );
 
+  $form['region_styles']['row_id'] = array(
+    '#title' => t('Row ID'),
+    '#type' => 'textfield',
+    '#default_value' => isset($row_data['id']) ? $row_data['id'] : '',
+    '#description' => t('Allows linking directly to this row. For example, enter <code>about</code> to link to this row with <code>#about</code>. Must be unique on the page.'),
+  );
+
   $form['actions'] = array('#type' => 'actions');
   $form['actions']['submit'] = array(
     '#type' => 'submit',
@@ -693,6 +700,7 @@ function layout_flexible_template_change_region_style($form, &$form_state) {
     'contains' => $form_state['region_style'],
     'element' => $form_state['values']['element'],
     'classes' => $form_state['values']['row_classes'],
+    'id' => trim($form_state['values']['row_id']),
     'container' => $form_state['values']['container'],
     'region_names' => $form_state['values']['region_names'],
   );
@@ -724,6 +732,21 @@ function layout_flexible_template_edit_row_validate($form, &$form_state) {
       $last_region_number++;
     }
   }
+
+  $row_id = trim($form_state['values']['row_id']);
+  if ($row_id !== '') {
+    if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $row_id)) {
+      form_set_error('row_id', t('The row ID must start with a letter and contain only letters, numbers, hyphens, and underscores.'));
+    }
+    else {
+      foreach ($form_state['flexible_template']->rows as $name => $row) {
+        if ($name !== $form_state['original_row'] && isset($row['id']) && $row['id'] === $row_id) {
+          form_set_error('row_id', t('The row ID %id is already used by another row in this layout template.', array('%id' => $row_id)));
+          break;
+        }
+      }
+    }
+  }
 }
 
 /**
@@ -740,6 +763,7 @@ function layout_flexible_template_edit_row_form_submit($form, &$form_state) {
     'contains' => $form_state['region_style'],
     'element' => $form_state['values']['element'],
     'classes' => $form_state['values']['row_classes'],
+    'id' => trim($form_state['values']['row_id']),
     'container' => $form_state['values']['container'],
     'region_names' => $form_state['values']['region_names'],
   );

@@ -409,7 +409,15 @@ function layout_preprocess_layout(&$variables) {
     foreach ($variables['rows'] as $name => $row) {
       $container = ($row['container'] == 'container') ? 'container container-fluid' : (($row['container'] == 'container_fluid') ? 'container-fluid' : 'no-container');
       $row['row_class'] = $container . ' flexible-row--' . $name . ' ' . $row['contains'] . ' ' . $row['classes'];
-      $row['row_id'] = $variables['flexible_editor'] ? 'id = "flexible-row--' . $name . '"' : '';
+      $row['row_id'] = '';
+      if ($variables['flexible_editor']) {
+        $row['row_id'] = 'id = "flexible-row--' . $name . '"';
+      }
+      // Custom IDs are left off administrative pages, where they could conflict
+      // with the IDs used by the page itself.
+      elseif (!$variables['admin'] && !empty($row['id'])) {
+        $row['row_id'] = 'id="' . check_plain($row['id']) . '"';
+      }
       $row['element'] = !empty($row['element']) ? $row['element'] : 'div';
       $row['row_label'] = t('@element row', array('@element' => "<$row[element]>"));
       if ($row['contains'] == 'region_12') {

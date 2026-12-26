@@ -13,6 +13,8 @@
  * - $attributes: Additional attributes to be added to the layout wrapper.
  * - $row_data: An array of information about each row. Each item in the array
  *   contains the following information:
+ *   - $row_data['row_id']: The complete HTML id attribute for the row, or an
+ *     empty string if the row has no ID.
  *   - $row_data['region_md']: the row region widths in Bootstrap format.
  *   - $row_data['region_name']: the region name.
  *   - $row_data['region_classes']: the region classes.
