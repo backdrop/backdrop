@@ -3613,6 +3613,7 @@ class LayoutFlexibleTemplateTest extends BackdropWebTestCase {
       'region_names[region_0][classes]' => 'blue-blue',
       'region_names[region_0][region_class_enable]' => TRUE,
       'row_classes' => 'new-class another-class',
+      'row_id' => 'custom-row-id',
       'element' => 'main',
       'container' => 'no_container',
     );
@@ -3658,6 +3659,41 @@ class LayoutFlexibleTemplateTest extends BackdropWebTestCase {
       ':string' => $string,
     ));
     $this->assertEqual(count($elements), 1, "The header element has been changed to 'main'");
+
+    // Check that the custom row ID is printed on the row.
+    $elements = $this->xpath('//main[@id=:id and @data-row-id=:row]', array(
+      ':id' => 'custom-row-id',
+      ':row' => $layout_region_names[0],
+    ));
+    $this->assertEqual(count($elements), 1, 'The custom row ID is used on the layout path.');
+
+    // Check that the custom row ID is not printed on the block add page.
+    $this->backdropGet('admin/structure/layouts/manage/' . $layout_name);
+    $this->assertNoFieldByXPath('//*[@id="custom-row-id"]', NULL, 'The custom row ID is not used on the block add page.');
+
+    // Check that invalid and duplicate row IDs are rejected.
+    $this->backdropGet($flexible_layout_configure_link);
+    $this->clickLink(t('Configure'), 1);
+    foreach (array('1-about', 'about us', '#about', 'about"') as $invalid_id) {
+      $this->backdropPost(NULL, array('row_id' => $invalid_id), t('Save configuration'));
+      $this->assertText(t('The row ID must start with a letter and contain only letters, numbers, hyphens, and underscores.'));
+    }
+    $this->backdropPost(NULL, array('row_id' => 'custom-row-id'), t('Save configuration'));
+    $this->assertRaw(t('The row ID %id is already used by another row in this layout template.', array('%id' => 'custom-row-id')));
+
+    // Check that a row can be saved again with its own ID, and that the ID is
+    // kept when changing the region widths.
+    $this->backdropGet($flexible_layout_configure_link);
+    $this->clickLink(t('Configure'), 0);
+    $this->assertFieldByName('row_id', 'custom-row-id');
+    $this->backdropPost(NULL, array('row_id' => 'changed-row-id'), t('Change region widths'));
+    $this->backdropPost(NULL, array('region_style' => 'region_12'), t('Save region widths'));
+    $this->assertFieldByName('row_id', 'changed-row-id');
+    $this->backdropPost(NULL, array(), t('Save configuration'));
+    $this->assertNoText(t('is already used by another row'));
+    $this->backdropPost(NULL, array(), t('Save layout template'));
+    $this->backdropGet($layout_url);
+    $this->assertFieldByXPath('//main[@id="changed-row-id"]', NULL, 'The row ID was kept after changing the region widths.');
 
     // Go to the template editor and add a new row.
     $flexible_layout_configure_link = 'admin/structure/layouts/settings/flexible-template/' . $template_machine_name1 . '/configure';
