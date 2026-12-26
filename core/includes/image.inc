@@ -43,7 +43,7 @@ define('IMAGE_SVG_DEFAULT_HEIGHT', 200);
 /**
  * Gets a list of available toolkits.
  *
- * @return array
+ * @return
  *   An array with the toolkit names as keys and the descriptions as values.
  */
 function image_get_available_toolkits() {
@@ -64,7 +64,7 @@ function image_get_available_toolkits() {
 /**
  * Gets the name of the currently used toolkit.
  *
- * @return string|false
+ * @return
  *   String containing the name of the selected toolkit, or FALSE on error.
  */
 function image_get_toolkit() {
@@ -92,14 +92,14 @@ function image_get_toolkit() {
 /**
  * Invokes the given method using the currently selected toolkit.
  *
- * @param string $method
+ * @param $method
  *   A string containing the method to invoke.
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load().
- * @param array $params
+ * @param $params
  *   An optional array of parameters to pass to the toolkit method.
  *
- * @return mixed
+ * @return
  *   Mixed values (typically Boolean indicating successful operation).
  */
 function image_toolkit_invoke($method, stdClass $image, array $params = array()) {
@@ -148,12 +148,12 @@ function image_get_supported_extensions() {
  * toolkit, and may support others, depending on which toolkits are
  * installed.
  *
- * @param string $filepath
+ * @param $filepath
  *   String specifying the path of the image file.
- * @param string|false $toolkit
+ * @param $toolkit
  *   An optional image toolkit name to override the default.
  *
- * @return array|false
+ * @return
  *   FALSE, if the file could not be found or is not an image. Otherwise, a
  *   keyed array containing information about the image:
  *   - "width": Width, in pixels.
@@ -204,16 +204,16 @@ function image_get_info($filepath, $toolkit = FALSE) {
  *
  * The resulting image always has the exact target dimensions.
  *
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load().
- * @param int $width
+ * @param $width
  *   The target width, in pixels.
- * @param int $height
+ * @param $height
  *   The target height, in pixels.
- * @param string $anchor
+ * @param $anchor
  *   The anchor to use when cropping.
  *
- * @return bool
+ * @return
  *   TRUE on success, FALSE on failure.
  *
  * @since 1.21.0 $anchor parameter added.
@@ -242,20 +242,20 @@ function image_scale_and_crop(stdClass $image, $width, $height, $anchor = 'cente
  *
  * The resulting dimensions can be smaller for one or both target dimensions.
  *
- * @param array $dimensions
+ * @param $dimensions
  *   Dimensions to be modified - an array with components width and height, in
  *   pixels.
- * @param int|null $width
+ * @param $width
  *   The target width, in pixels. If this value is NULL then the scaling will be
  *   based only on the height value.
- * @param int|null $height
+ * @param $height
  *   The target height, in pixels. If this value is NULL then the scaling will
  *   be based only on the width value.
- * @param bool $upscale
+ * @param $upscale
  *   Boolean indicating that images smaller than the target dimensions will be
  *   scaled up. This generally results in a low quality image.
  *
- * @return bool
+ * @return
  *   TRUE if $dimensions was modified, FALSE otherwise.
  *
  * @see image_scale()
@@ -290,19 +290,19 @@ function image_dimensions_scale(array &$dimensions, $width = NULL, $height = NUL
  *
  * The resulting image can be smaller for one or both target dimensions.
  *
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load().
- * @param int|null $width
+ * @param $width
  *   The target width, in pixels. If this value is NULL then the scaling will
  *   be based only on the height value.
- * @param int|null $height
+ * @param $height
  *   The target height, in pixels. If this value is NULL then the scaling will
  *   be based only on the width value.
- * @param bool $upscale
+ * @param $upscale
  *   Boolean indicating that files smaller than the dimensions will be scaled
  *   up. This generally results in a low quality image.
  *
- * @return bool
+ * @return
  *   TRUE on success, FALSE on failure.
  *
  * @see image_dimensions_scale()
@@ -323,14 +323,14 @@ function image_scale(stdClass $image, $width = NULL, $height = NULL, $upscale = 
 /**
  * Resizes an image to the given dimensions (ignoring aspect ratio).
  *
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load().
- * @param int $width
+ * @param $width
  *   The target width, in pixels.
- * @param int $height
+ * @param $height
  *   The target height, in pixels.
  *
- * @return bool
+ * @return
  *   TRUE on success, FALSE on failure.
  *
  * @see image_load()
@@ -346,18 +346,18 @@ function image_resize(stdClass $image, $width, $height) {
 /**
  * Rotates an image by the given number of degrees.
  *
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load().
- * @param int $degrees
+ * @param $degrees
  *   The number of (clockwise) degrees to rotate the image.
- * @param string $background
+ * @param $background
  *   An hexadecimal integer specifying the background color to use for the
  *   uncovered area of the image after the rotation. E.g. 0x000000 for black,
  *   0xff00ff for magenta, and 0xffffff for white. For images that support
  *   transparency, this will default to transparent. Otherwise it will
  *   be white.
  *
- * @return bool
+ * @return
  *   TRUE on success, FALSE on failure.
  *
  * @see image_load()
@@ -391,18 +391,18 @@ function image_rotate(stdClass $image, $degrees, $background = NULL) {
 /**
  * Crops an image to a rectangle specified by the given dimensions.
  *
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load().
- * @param int $x
+ * @param $x
  *   The top left coordinate, in pixels, of the crop area (x axis value).
- * @param int $y
+ * @param $y
  *   The top left coordinate, in pixels, of the crop area (y axis value).
- * @param int $width
+ * @param $width
  *   The target width, in pixels.
- * @param int $height
+ * @param $height
  *   The target height, in pixels.
  *
- * @return bool
+ * @return
  *   TRUE on success, FALSE on failure.
  *
  * @see image_load()
@@ -423,10 +423,10 @@ function image_crop(stdClass $image, $x, $y, $width, $height) {
 /**
  * Converts an image to grayscale.
  *
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load().
  *
- * @return bool
+ * @return
  *   TRUE on success, FALSE on failure.
  *
  * @see image_load()
@@ -441,12 +441,12 @@ function image_desaturate(stdClass $image) {
  *
  * Any changes to the file are not saved until image_save() is called.
  *
- * @param string $file
+ * @param $file
  *   Path to an image file.
- * @param string|false $toolkit
+ * @param $toolkit
  *   An optional, image toolkit name to override the default.
  *
- * @return stdClass|false
+ * @return
  *   An image object or FALSE if there was a problem loading the file. The
  *   image object has the following properties:
  *    - 'source' - The original file path.
@@ -482,14 +482,14 @@ function image_load($file, $toolkit = FALSE) {
 /**
  * Closes the image and saves the changes to a file.
  *
- * @param stdClass $image
+ * @param $image
  *   An image object returned by image_load(). The object's 'info' property
  *   will be updated if the file is saved successfully.
- * @param string $destination
+ * @param $destination
  *   Destination path where the image should be saved. If it is empty the
  *   original image file will be overwritten.
  *
- * @return bool
+ * @return
  *   TRUE on success, FALSE on failure.
  *
  * @see image_load()
@@ -515,12 +515,12 @@ function image_save(stdClass $image, $destination = NULL) {
  * Converts a hex string to RGBA (red, green, blue, alpha) integer values and
  * tidies up the input hex color string.
  *
- * @param string $hex
+ * @param $hex
  *   A string specifying an RGBA color in the formats: '#RGB', 'RGB', '#RGBA',
  *   'RGBA', '#RRGGBB', 'RRGGBB', '#RRGGBBAA', 'RRGGBBAA' or '0xRRGGBBAA'. The
  *   color is passed by reference to tidy up the string for consistency.
  *
- * @return array|false
+ * @return
  *   An associative array with 'red', 'green', 'blue' and 'alpha' as keys and corresponding
  *   color decimal integer as values or FALSE on an invalid color hex string.
  */
@@ -636,7 +636,7 @@ function image_add_svg_attributes($svg_content, array $attributes) {
  * @param string $uri
  *   The URI or path to an SVG image.
  *
- * @return array|false
+ * @return array|FALSE
  *   An array containing the keys "width" and "height" as integer values. If the
  *   image is an SVG but no set dimensions are available, these keys will have
  *   NULL values. If the image is not an SVG, or the SVG file is empty or
