@@ -108,7 +108,7 @@ interface StreamWrapperInterface {
    *   The file mode ("r", "wb" etc.).
    * @param int $options
    *   A bit mask of STREAM_USE_PATH and STREAM_REPORT_ERRORS.
-   * @param ?string $opened_path
+   * @param ?string $opened_url
    *   A string containing the path actually opened.
    *
    * @return bool
@@ -116,7 +116,7 @@ interface StreamWrapperInterface {
    *
    * @see http://php.net/manual/streamwrapper.stream-open.php
    */
-  public function stream_open($uri, $mode, $options, &$opened_path);
+  public function stream_open($uri, $mode, $options, &$opened_url);
 
   /**
    * Support for fclose().
@@ -167,7 +167,10 @@ interface StreamWrapperInterface {
    * @return int
    *   The number of bytes written (integer).
    *
-   * @see http://php.net/manual/streamwrapper.stream-write.php
+   * @return bool
+   *   Always returns TRUE at the present time.
+   *
+   * @see http://php.net/manual/streamwrapper.stream-lock.php
    */
   public function stream_write($data);
 
@@ -712,7 +715,7 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
    * {@inheritdoc}
    */
   public function stream_seek($offset, $whence) {
-    // Fseek returns 0 on success and -1 on a failure.
+    // fseek returns 0 on success and -1 on a failure.
     // stream_seek   1 on success and  0 on a failure.
     return !fseek($this->handle, $offset, $whence);
   }
@@ -740,9 +743,6 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
 
   /**
    * {@inheritdoc}
-   *
-   * @return bool
-   *   TRUE if stream was successfully closed.
    */
   public function stream_close() {
     return fclose($this->handle);
