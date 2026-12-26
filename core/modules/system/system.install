@@ -3947,6 +3947,17 @@ function system_update_1108() {
 }
 
 /**
+ * Add the setting to clear cached pages when enabling maintenance mode.
+ */
+function system_update_1109() {
+  $config = config('system.core');
+  if ($config->get('maintenance_mode_clear_page_cache') === NULL) {
+    $config->set('maintenance_mode_clear_page_cache', 0);
+    $config->save();
+  }
+}
+
+/**
  * @} End of "defgroup updates-7.x-to-1.x"
  * The next series of updates should start at 2000.
  */

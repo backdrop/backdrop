@@ -2247,10 +2247,18 @@ function system_site_maintenance_mode($form, &$form_state) {
   // Cached pages are shown to anonymous visitors before Backdrop checks if the
   // site is in maintenance mode.
   if ($config->get('cache')) {
-    $form['maintenance_mode']['#description'] .= ' ' . t('Pages are cached for anonymous visitors, so pages that were cached earlier may still be shown after the site is put into maintenance mode.');
-    if (user_access('flush caches')) {
-      $form['maintenance_mode']['#description'] .= ' ' . t('To make sure that everyone sees the maintenance mode message, use the "Save configuration and clear caches" button.');
-    }
+    $form['maintenance_mode_clear_page_cache'] = array(
+      '#type' => 'checkbox',
+      '#title' => t('Clear cached pages'),
+      '#default_value' => $config->get('maintenance_mode_clear_page_cache'),
+      '#description' => t('Pages that were cached earlier may still be shown to visitors unless they are cleared.'),
+      '#indentation' => 1,
+      '#states' => array(
+        'visible' => array(
+          ':input[name="maintenance_mode"]' => array('checked' => TRUE),
+        ),
+      ),
+    );
   }
   $form['maintenance_mode_message'] = array(
     '#type' => 'textarea',
@@ -2264,11 +2272,6 @@ function system_site_maintenance_mode($form, &$form_state) {
   $form['actions']['submit'] = array(
     '#type' => 'submit',
     '#value' => t('Save configuration'),
-  );
-  $form['actions']['save_clear_caches'] = array(
-    '#type' => 'submit',
-    '#value' => t('Save configuration and clear caches'),
-    '#access' => user_access('flush caches'),
   );
   return $form;
 }
@@ -2292,11 +2295,14 @@ function system_site_maintenance_mode_submit($form, &$form_state) {
     backdrop_set_message(t('The configuration options have been saved.'));
   }
 
-  // Clear the caches if that button was clicked, so that pages that were cached
-  // earlier are no longer shown to visitors.
-  if (isset($form_state['triggering_element']['#parents'][0]) && $form_state['triggering_element']['#parents'][0] === 'save_clear_caches') {
-    backdrop_flush_all_caches();
-    backdrop_set_message(t('Caches cleared.'));
+  // The checkbox is only on the form when the page cache is enabled.
+  if (isset($form_state['values']['maintenance_mode_clear_page_cache'])) {
+    $clear_page_cache = (int) $form_state['values']['maintenance_mode_clear_page_cache'];
+    config_set('system.core', 'maintenance_mode_clear_page_cache', $clear_page_cache);
+    if ($form_state['values']['maintenance_mode'] && $clear_page_cache) {
+      cache('page')->flush();
+      backdrop_set_message(t('Cached pages have been cleared.'));
+    }
   }
 }
 

@@ -1423,42 +1423,26 @@ class SiteMaintenanceTestCase extends BackdropWebTestCase {
   }
 
   /**
-   * Tests the button that saves the settings and clears the caches.
+   * Tests the option to clear cached pages when enabling maintenance mode.
    */
-  public function testSiteMaintenanceClearCaches() {
+  public function testSiteMaintenanceClearPageCache() {
     $form_path = 'admin/config/development/maintenance';
     $path = 'system-test/hello-world';
-    $button = 'Save configuration and clear caches';
-    $note = 'pages that were cached earlier may still be shown after the site is put into maintenance mode';
     $offline_message = format_string('@site is currently under maintenance. We should be back shortly. Thank you for your patience.', array('@site' => config_get('system.core', 'site_name')));
-    $cache_admin = $this->backdropCreateUser(array(
-      'administer site configuration',
-      'access site in maintenance mode',
-      'flush caches',
-    ));
 
-    // People who are not allowed to flush caches don't get the button, and the
-    // note about cached pages does not mention it.
-    config_set('system.core', 'cache', 1);
-    $this->backdropGet($form_path);
-    $this->assertText($note, 'The note about cached pages is shown when pages are cached.');
-    $this->assertNoText($button, 'The button to clear caches is not mentioned without the "flush caches" permission.');
-    $this->assertNoFieldById('edit-save-clear-caches', NULL, 'The button to clear caches is not available without the "flush caches" permission.');
-
-    // Without the page cache there is no note, but the button is still there.
-    $this->backdropLogin($cache_admin);
+    // The option is not available when pages are not cached.
     config_set('system.core', 'cache', 0);
     $this->backdropGet($form_path);
-    $this->assertNoText($note, 'The note about cached pages is not shown when pages are not cached.');
-    $this->assertFieldById('edit-save-clear-caches', $button, 'The button to clear caches is available with the "flush caches" permission.');
+    $this->assertNoFieldByName('maintenance_mode_clear_page_cache', NULL, 'The option to clear cached pages is not shown when pages are not cached.');
 
-    // With the page cache, the note points to the button.
+    // The option is available, but off by default, when pages are cached. The
+    // maximum age has to be longer than this test takes, so that the cached
+    // page does not expire by itself.
     config_set('system.core', 'cache', 1);
     config_set('system.core', 'page_cache_background_fetch', 0);
     config_set('system.core', 'page_cache_maximum_age', 300);
     $this->backdropGet($form_path);
-    $this->assertText($note, 'The note about cached pages is shown when pages are cached.');
-    $this->assertText($button, 'The note mentions the button to clear caches.');
+    $this->assertNoFieldChecked('edit-maintenance-mode-clear-page-cache', 'The option to clear cached pages is off by default.');
 
     // Fill the page cache as an anonymous visitor.
     $this->backdropLogout();
@@ -1467,37 +1451,48 @@ class SiteMaintenanceTestCase extends BackdropWebTestCase {
     // The page is saved to the cache after the response has been sent, so give
     // it some time.
     $cached = FALSE;
-    for ($i = 0; $i < 20 && !$cached; $i++) {
-      usleep(250000);
+    for ($i = 0; $i < 5 && !$cached; $i++) {
+      sleep(1);
       $this->backdropGet($path);
       $cached = ($this->backdropGetHeader('X-Backdrop-Cache') == 'HIT');
     }
     $this->assertTrue($cached, 'Page was cached.');
 
-    // Turn on maintenance mode and clear the caches.
-    $this->backdropLogin($cache_admin);
+    // Turn on maintenance mode without clearing the cached pages.
+    $this->backdropLogin($this->admin_user);
     $edit = array(
       'maintenance_mode' => TRUE,
     );
-    $this->backdropPost($form_path, $edit, $button);
-    $this->assertRaw('The site is now in maintenance mode. Only users with the "Access site in maintenance mode" permission will be able to access the site.', 'Maintenance confirmation message shown.');
-    $this->assertText('Caches cleared.', 'Caches cleared message shown.');
+    $this->backdropPost($form_path, $edit, 'Save configuration');
+    $this->assertNoText('Cached pages have been cleared.');
+    $this->backdropLogout();
+    $this->backdropGet($path);
+    $this->assertResponse(200);
+    $this->assertEqual($this->backdropGetHeader('X-Backdrop-Cache'), 'HIT', 'The cached page is still shown in maintenance mode.');
 
-    // Visitors see the maintenance mode message instead of the cached page.
+    // Save the form again, this time clearing the cached pages.
+    $this->backdropLogin($this->admin_user);
+    $edit = array(
+      'maintenance_mode' => TRUE,
+      'maintenance_mode_clear_page_cache' => TRUE,
+    );
+    $this->backdropPost($form_path, $edit, 'Save configuration');
+    $this->assertText('Cached pages have been cleared.');
     $this->backdropLogout();
     $this->backdropGet($path);
     $this->assertResponse(503);
     $this->assertText($offline_message);
-    $this->assertNotEqual($this->backdropGetHeader('X-Backdrop-Cache'), 'HIT', 'The cached page was not served.');
 
-    // Turn off maintenance mode and clear the caches.
-    $this->backdropLogin($cache_admin);
+    // Turn off maintenance mode. The option is remembered, but nothing is
+    // cleared.
+    $this->backdropLogin($this->admin_user);
     $edit = array(
       'maintenance_mode' => FALSE,
     );
-    $this->backdropPost($form_path, $edit, $button);
-    $this->assertRaw('The site is no longer in maintenance mode.');
-    $this->assertText('Caches cleared.', 'Caches cleared message shown.');
+    $this->backdropPost($form_path, $edit, 'Save configuration');
+    $this->assertNoText('Cached pages have been cleared.');
+    $this->backdropGet($form_path);
+    $this->assertFieldChecked('edit-maintenance-mode-clear-page-cache', 'The option to clear cached pages is remembered.');
     $this->backdropLogout();
     $this->backdropGet($path);
     $this->assertResponse(200);
