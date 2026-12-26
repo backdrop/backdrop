@@ -646,9 +646,14 @@ function simpletest_script_get_test_list() {
       foreach ($groups as $group) {
         $all_classes = array_merge($all_classes, array_keys($group));
       }
-
+      $file_list = array();
       foreach (file_scan_directory($directory, '/\.test$/') as $file) {
-        $content = file_get_contents($file->uri);
+        $file_list[] = $file->uri;
+      }
+      sort($file_list);
+
+      foreach ($file_list as $file_uri) {
+        $content = file_get_contents($file_uri);
         preg_match_all('@^class ([^ ]+)@m', $content, $matches);
         foreach ($matches[1] as $test_class) {
           if(in_array($test_class, $all_classes)) {
