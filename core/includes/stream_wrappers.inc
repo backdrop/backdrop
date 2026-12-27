@@ -108,7 +108,7 @@ interface StreamWrapperInterface {
    *   The file mode ("r", "wb" etc.).
    * @param int $options
    *   A bit mask of STREAM_USE_PATH and STREAM_REPORT_ERRORS.
-   * @param ?string $opened_url
+   * @param ?string $opened_path
    *   A string containing the path actually opened.
    *
    * @return bool
@@ -116,7 +116,7 @@ interface StreamWrapperInterface {
    *
    * @see http://php.net/manual/streamwrapper.stream-open.php
    */
-  public function stream_open($uri, $mode, $options, &$opened_url);
+  public function stream_open($uri, $mode, $options, &$opened_path);
 
   /**
    * Support for fclose().
@@ -164,13 +164,9 @@ interface StreamWrapperInterface {
    * @param string $data
    *   The string to be written.
    *
-   * @return int
-   *   The number of bytes written (integer).
+   * @return int|false the number of bytes written, or FALSE on error.
    *
-   * @return bool
-   *   Always returns TRUE at the present time.
-   *
-   * @see http://php.net/manual/streamwrapper.stream-lock.php
+   * @see http://php.net/manual/streamwrapper.stream-write.php
    */
   public function stream_write($data);
 
@@ -188,7 +184,7 @@ interface StreamWrapperInterface {
    * Support for fseek().
    *
    * @param int $offset
-   *   The byte offset to got to.
+   *   The byte offset to go to.
    * @param int $whence
    *   SEEK_SET, SEEK_CUR, or SEEK_END.
    *
@@ -233,9 +229,6 @@ interface StreamWrapperInterface {
   /**
    * Sets metadata on the stream.
    *
-   * WARNING: Do not call this method directly! It will be called internally by
-   * PHP itself when one of the following functions is called on a stream URL:
-   *
    * @param string $uri
    *   A string containing the URI to the file to set metadata on.
    * @param int $option
@@ -261,6 +254,8 @@ interface StreamWrapperInterface {
    *   Returns TRUE on success or FALSE on failure. If $option is not
    *   implemented, FALSE should be returned.
    *
+   * WARNING: Do not call this method directly! It will be called internally by
+   * PHP itself when one of the following functions is called on a stream URL:
    * @see touch()
    * @see chmod()
    * @see chown()
@@ -412,7 +407,7 @@ interface BackdropStreamWrapperInterface extends StreamWrapperInterface {
   /**
    * Returns the stream resource URI.
    *
-   * @return bool
+   * @return string|null
    *   Returns the current URI of the instance.
    */
   public function getUri();
@@ -508,14 +503,14 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
   /**
    * Stream context resource.
    *
-   * @var Resource
+   * @var resource
    */
   public $context;
 
   /**
    * A generic resource handle.
    *
-   * @var Resource
+   * @var resource|null
    */
   public $handle = NULL;
 
@@ -524,7 +519,7 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
    *
    * A stream is referenced as "scheme://target".
    *
-   * @var String
+   * @var string|null
    */
   protected $uri;
 
@@ -879,19 +874,7 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
   }
 
   /**
-   * Gets the name of the directory from a given path.
-   *
-   * This method is usually accessed through backdrop_dirname(), which wraps
-   * around the PHP dirname() function because it does not support stream
-   * wrappers.
-   *
-   * @param string $uri
-   *   A URI or path.
-   *
-   * @return string
-   *   A string containing the directory name.
-   *
-   * @see backdrop_dirname()
+   * {@inheritdoc}
    */
   public function dirname($uri = NULL) {
     list($scheme, $target) = explode('://', $uri, 2);
