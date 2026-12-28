@@ -123,9 +123,6 @@
 function backdrop_get_form($form_id, ...$args) {
   $form_state = array();
 
-  $args = func_get_args();
-  // Remove $form_id from the arguments.
-  array_shift($args);
   $form_state['build_info']['args'] = $args;
 
   return backdrop_build_form($form_id, $form_state);
@@ -751,9 +748,6 @@ function form_load_include(array &$form_state, $type, $module, $name = NULL) {
  */
 function backdrop_form_submit($form_id, array &$form_state, ...$args) {
   if (!isset($form_state['build_info']['args'])) {
-    $args = func_get_args();
-    array_shift($args);
-    array_shift($args);
     $form_state['build_info']['args'] = $args;
   }
   // Merge in default values.
