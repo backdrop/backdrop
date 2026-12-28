@@ -107,7 +107,7 @@
  *   proper form constructor function. Examples may be found in node_forms(),
  *   and search_forms(). hook_forms() can also be used to define forms in
  *   classes.
- * @param ...
+ * @param mixed $args,...
  *   Any additional arguments are passed on to the functions called by
  *   backdrop_get_form(), including the unique form constructor function. For
  *   example, the node_edit form requires that a node object is passed in here
@@ -120,7 +120,7 @@
  *
  * @see backdrop_build_form()
  */
-function backdrop_get_form($form_id) {
+function backdrop_get_form($form_id, ...$args) {
   $form_state = array();
 
   $args = func_get_args();
@@ -304,7 +304,7 @@ function backdrop_get_form($form_id) {
  *   Information on how certain $form_state properties control redirection
  *   behavior after form submission may be found in backdrop_redirect_form().
  *
- * @return array
+ * @return array|void
  *   The rendered form. This function may also perform a redirect and hence may
  *   not return at all, depending upon the $form_state flags that were set.
  *
@@ -719,7 +719,7 @@ function form_load_include(array &$form_state, $type, $module, $name = NULL) {
  *   element is used. To submit an unchecked checkbox or other control that
  *   browsers submit by not having a $_POST entry, include the key, but set the
  *   value to NULL.
- * @param ...
+ * @param mixed $args,...
  *   Any additional arguments are passed on to the functions called by
  *   backdrop_form_submit(), including the unique form constructor function.
  *   For example, the node_edit form requires that a node object be passed
@@ -749,7 +749,7 @@ function form_load_include(array &$form_state, $type, $module, $name = NULL) {
  *   backdrop_form_submit('user_register_form', $form_state);
  *   @endcode
  */
-function backdrop_form_submit($form_id, array &$form_state) {
+function backdrop_form_submit($form_id, array &$form_state, ...$args) {
   if (!isset($form_state['build_info']['args'])) {
     $args = func_get_args();
     array_shift($args);
@@ -2637,7 +2637,7 @@ function form_type_tableselect_value(array $element, $input = FALSE) {
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return array
+ * @return array|void
  *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
@@ -2694,11 +2694,11 @@ function form_type_select_value(array $element, $input = FALSE) {
  *
  * @param array $element
  *   The form element whose value is being populated.
- * @param string|null|false $input
+ * @param mixed $input
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return string
+ * @return string|void
  *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
@@ -2719,7 +2719,7 @@ function form_type_textarea_value(array $element, $input = FALSE) {
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return string
+ * @return string|void
  *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
@@ -2740,7 +2740,7 @@ function form_type_textfield_value(array $element, $input = FALSE) {
  *   The incoming input to populate the form element. If this is FALSE,
  *   the element's default value should be returned.
  *
- * @return string
+ * @return string|void
  *   The data that will appear in the $form_state['values'] collection
  *   for this element. Return nothing to use the default.
  */
@@ -5667,7 +5667,7 @@ function _form_set_class(array &$element, array $class = array()) {
  * 'finished' callback. Batch sets are processed sequentially, with the progress
  * bar starting afresh for each new set.
  *
- * @param array $batch_definition
+ * @param array|null|false $batch_definition
  *   An associative array defining the batch, with the following elements (all
  *   are optional except as noted):
  *   - operations: (required) Array of operations to be performed, where each
@@ -5701,7 +5701,7 @@ function _form_set_class(array &$element, array $class = array()) {
  *   - url_options: options passed to url() when constructing redirect URLs for
  *     the batch.
  */
-function batch_set(array $batch_definition) {
+function batch_set($batch_definition) {
   if ($batch_definition) {
     $batch =& batch_get();
 
@@ -5923,7 +5923,7 @@ function _batch_populate_queue(array &$batch, $set_id) {
  * @param array $batch_set
  *   The batch set.
  *
- * @return BatchQueue|BatchMemoryQueue|null
+ * @return BatchQueue|BatchMemoryQueue|null|void
  *   The queue object.
  */
 function _batch_queue(array $batch_set) {
