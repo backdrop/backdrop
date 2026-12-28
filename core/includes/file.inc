@@ -794,7 +794,7 @@ function file_usage_delete(File $file, $module, $type = NULL, $id = NULL, $count
  *
  * @param File $source
  *   A file entity.
- * @param string $destination
+ * @param string|null $destination
  *   A string containing the destination that $source should be copied to.
  *   This must be a stream wrapper URI.
  * @param int $replace
@@ -1105,7 +1105,7 @@ function file_destination($destination, $replace) {
  *
  * @param File $source
  *   A file entity.
- * @param string $destination
+ * @param string|null $destination
  *   A string containing the destination that $source should be moved to.
  *   This must be a stream wrapper URI.
  * @param int $replace
@@ -1119,7 +1119,7 @@ function file_destination($destination, $replace) {
  *       unique.
  *   - FILE_EXISTS_ERROR - Do nothing and return FALSE.
  *
- * @return File
+ * @return File|false
  *   Resulting file entity for success, or FALSE in the event of an error.
  *
  * @see file_unmanaged_move()
@@ -1191,7 +1191,7 @@ function file_move(File $source, $destination = NULL, $replace = FILE_EXISTS_REN
  *
  * @param string $source
  *   A string specifying the filepath or URI of the source file.
- * @param string $destination
+ * @param string|null $destination
  *   A URI containing the destination that $source should be moved to. The
  *   URI may be a bare filepath (without a scheme) and in that case the default
  *   scheme (file://) will be used. If this value is omitted, Backdrop's default
@@ -1535,7 +1535,7 @@ function file_space_used($uid = NULL, $status = FILE_STATUS_PERMANENT) {
  *   explicitly set the 'file_validate_extensions' validator to an empty array
  *   (Beware: this is not safe and should only be allowed for trusted users, if
  *   at all).
- * @param string $destination
+ * @param string|false $destination
  *   A string containing the URI that the file should be copied to. This must
  *   be a stream wrapper URI. If this value is omitted, Backdrop's temporary
  *   files scheme will be used ("temporary://").
@@ -2406,7 +2406,7 @@ function file_unsafe_directories() {
  *
  * @param string $data
  *   A string containing the contents of the file.
- * @param string $destination
+ * @param string|null $destination
  *   A string containing the destination URI. This must be a stream wrapper URI.
  *   If no value is provided, a randomized name will be generated and the file
  *   will be saved using Backdrop's default files scheme, usually "public://".
@@ -2474,7 +2474,7 @@ function file_save_data($data, $destination = NULL, $replace = FILE_EXISTS_RENAM
  *
  * @param string $data
  *   A string containing the contents of the file.
- * @param string $destination
+ * @param string|null $destination
  *   A string containing the destination location. This must be a stream wrapper
  *   URI. If no value is provided, a randomized name will be generated and the
  *   file will be saved using Backdrop's default files scheme, usually
@@ -3003,7 +3003,7 @@ function backdrop_mkdir($uri, $mode = NULL, $recursive = FALSE, $context = NULL)
  *
  * @param string $uri
  *   A URI or pathname.
- * @param string $context
+ * @param resource|null $context
  *   Refer to http://php.net/manual/ref.stream.php.
  *
  * @return bool

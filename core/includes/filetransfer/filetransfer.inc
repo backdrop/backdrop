@@ -52,6 +52,13 @@ abstract class FileTransfer {
   protected $jail;
 
   /**
+   * The chroot path for this connection.
+   *
+   * @var string|string
+   */
+  private $chroot;
+
+  /**
    * Path to connection chroot.
    *
    * @var string|false|null

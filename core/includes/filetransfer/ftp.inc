@@ -10,7 +10,18 @@
 abstract class FileTransferFTP extends FileTransfer {
 
   /**
-   * {@inheritdoc}
+   * @param string $jail
+   *   The full path where all file operations performed by this object will
+   *   be restricted to. This prevents the FileTransfer classes from being
+   *   able to touch other parts of the filesystem.
+   * @param string $username
+   *   The FTP user name.
+   * @param string $password
+   *   The FTP password.
+   * @param string $hostname
+   *   The FTP hostname.
+   * @param string $port
+   *   The FTP port.
    */
   public function __construct($jail, $username, $password, $hostname, $port) {
     $this->username = $username;
@@ -59,6 +70,13 @@ abstract class FileTransferFTP extends FileTransfer {
  * Extension for file transfer by FTP.
  */
 class FileTransferFTPExtension extends FileTransferFTP implements FileTransferChmodInterface {
+
+  /**
+   * The FTP connection.
+   *
+   * @var \FTP\Connection|false
+   */
+  public $connection;
 
   /**
    * {@inheritdoc}
