@@ -158,7 +158,7 @@ function hook_layout_context_info() {
  * layouts and blocks.
  *
  * Each type of visibility condition requires a class that controls access
- * to the layout of block. See the LayoutAccess base class for additional
+ * to the layout or block. See the LayoutAccess base class for additional
  * documentation.
 
  * @return array
@@ -207,15 +207,15 @@ function hook_layout_access_info() {
  * different from the contexts provided by the current layout or block.
  *
  * Each type of relationship requires a class that makes other contexts
- * available to the layout of block. See the LayoutRelationship base class for
+ * available to the layout or block. See the LayoutRelationship base class for
  * additional documentation.
 
  * @return array
  *   Each item in the returned array of info should have the following keys:
  *   - title: The human-readable name of the context.
- *   - description: A description of what the access plugin does.
- *   - class: The name of a class to handle access. This class should
- *     extend the LayoutAccess class. The class should be registered in
+ *   - description: A description of what the relationship plugin does.
+ *   - class: The name of a class to handle the relationship. This class should
+ *     extend the LayoutRelationship class. The class should be registered in
  *     hook_autoload_info().
  *   - context: The type of context from which this plugin is providing a
  *     relationship. These contexts are defined by hook_layout_context_info()
