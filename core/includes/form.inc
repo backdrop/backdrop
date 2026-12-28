@@ -107,7 +107,7 @@
  *   proper form constructor function. Examples may be found in node_forms(),
  *   and search_forms(). hook_forms() can also be used to define forms in
  *   classes.
- * @param mixed $args,...
+ * @param mixed ...$args
  *   Any additional arguments are passed on to the functions called by
  *   backdrop_get_form(), including the unique form constructor function. For
  *   example, the node_edit form requires that a node object is passed in here
@@ -719,7 +719,7 @@ function form_load_include(array &$form_state, $type, $module, $name = NULL) {
  *   element is used. To submit an unchecked checkbox or other control that
  *   browsers submit by not having a $_POST entry, include the key, but set the
  *   value to NULL.
- * @param mixed $args,...
+ * @param mixed ...$args
  *   Any additional arguments are passed on to the functions called by
  *   backdrop_form_submit(), including the unique form constructor function.
  *   For example, the node_edit form requires that a node object be passed
