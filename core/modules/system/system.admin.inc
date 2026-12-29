@@ -2251,7 +2251,7 @@ function system_site_maintenance_mode($form, &$form_state) {
       '#type' => 'checkbox',
       '#title' => t('Clear cached pages'),
       '#default_value' => $config->get('maintenance_mode_clear_page_cache'),
-      '#description' => t('Pages that were cached earlier may still be shown to visitors unless they are cleared.'),
+      '#description' => t('Make sure that earlier cached pages are not shown to visitors.'),
       '#indentation' => 1,
       '#states' => array(
         'visible' => array(
