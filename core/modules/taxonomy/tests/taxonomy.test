@@ -1344,7 +1344,7 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
   }
 
   /**
-   * Tests that the taxonomy index schema declares the expected primary key.
+   * Tests the taxonomy index schema declares both primary keys and indexes.
    */
   public function testTaxonomyIndexSchema() {
     $schema = backdrop_get_schema_unprocessed('taxonomy', 'taxonomy_index');
@@ -1352,6 +1352,11 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
       array('nid'),
       $schema['indexes']['nid'],
       'The taxonomy index retains the nid index.'
+    );
+    $this->assertEqual(
+      array('nid', 'tid'),
+      $schema['primary key'],
+      'The taxonomy index table has a composite primary key on nid and tid.'
     );
   }
 
