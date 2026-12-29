@@ -1364,32 +1364,33 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
    * @see taxonomy_update_1011()
    */
   private function updateTaxonomyIndexPrimaryKey() {
-    if (db_index_exists('taxonomy_index', 'nid')) {
-      db_drop_index('taxonomy_index', 'nid');
+    // If the primary key already exists, the update has completed.
+    if (db_index_exists('taxonomy_index', 'PRIMARY')) {
+      return;
     }
 
-    db_add_field('taxonomy_index', 'temp_id', array(
-      'type' => 'serial',
-      'not null' => TRUE,
-      'description' => 'temp_id.',
-    ), array(
-      'unique keys' => array('temp_id' => array('temp_id')),
-    ));
+    // Replace each set of duplicate rows with a single row.
+    $duplicates = db_query("SELECT nid, tid, MAX(sticky) AS sticky, MAX(created) AS created
+      FROM {taxonomy_index}
+      GROUP BY nid, tid
+      HAVING COUNT(*) > 1")->fetchAll(PDO::FETCH_ASSOC);
 
-    db_drop_primary_key('taxonomy_index');
-    db_add_primary_key('taxonomy_index', array('nid', 'tid', 'temp_id'));
-    db_add_index('taxonomy_index', 'temp_id_index', array('temp_id'));
-    db_query("DELETE t1
-      FROM {taxonomy_index} AS t1
-      INNER JOIN {taxonomy_index} AS t2
-        ON t1.nid = t2.nid AND t1.tid = t2.tid
-      WHERE t1.temp_id > t2.temp_id");
+    foreach ($duplicates as $row) {
+      $transaction = db_transaction();
 
-    db_drop_index('taxonomy_index', 'temp_id_index');
-    db_drop_primary_key('taxonomy_index');
-    db_drop_field('taxonomy_index', 'temp_id');
+      db_delete('taxonomy_index')
+        ->condition('nid', $row['nid'])
+        ->condition('tid', $row['tid'])
+        ->execute();
 
-    db_add_index('taxonomy_index', 'nid', array('nid'));
+      db_insert('taxonomy_index')
+        ->fields($row)
+        ->execute();
+
+      unset($transaction);
+    }
+
+    // Add the composite primary key.
     db_add_primary_key('taxonomy_index', array('nid', 'tid'));
   }
 
@@ -1445,10 +1446,27 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
       'The second duplicate node/term relationship is reduced to one row.'
     );
 
-    $this->assertFalse(
-      db_field_exists('taxonomy_index', 'temp_id'),
-      'The temporary serial field is removed.'
-    );
+    // Verify that the maximum values are retained.
+    $row = db_query(
+      'SELECT sticky, created FROM {taxonomy_index} WHERE nid = :nid AND tid = :tid',
+      array(
+        ':nid' => 987654,
+        ':tid' => 987654,
+      )
+    )->fetchObject();
+    $this->assertEqual(1, $row->sticky, 'The first relationship retains the maximum sticky value.');
+    $this->assertEqual(200, $row->created, 'The first relationship retains the maximum created value.');
+
+    $row = db_query(
+      'SELECT sticky, created FROM {taxonomy_index} WHERE nid = :nid AND tid = :tid',
+      array(
+        ':nid' => 987655,
+        ':tid' => 987655,
+      )
+    )->fetchObject();
+    $this->assertEqual(1, $row->sticky, 'The second relationship retains the maximum sticky value.');
+    $this->assertEqual(400, $row->created, 'The second relationship retains the maximum created value.');
+
     $this->assertTrue(
       db_index_exists('taxonomy_index', 'nid'),
       'The nid index is retained.'
