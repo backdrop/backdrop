@@ -201,10 +201,13 @@ class LinkValidateUnitTest extends BackdropUnitTestCase {
       '127.173.24.255:4723/',
       'http://255.255.255.255:4823/',
       'www.test-site.com',
+      'http://x.com/',
+      'https://t.co/abc',
+      'https://a.io/',
       'http://example.com/index.php?q=node/123',
       'http://example.com/index.php?page=this\that',
       'http://example.com/?first_name=Joe Bob&last_name=Smith',
-      // Anchors
+      // Anchors.
       'http://www.example.com/index.php#test',
       'http://www.example.com/index.php#this@that.',
       'http://www.example.com/index.php#',
@@ -240,6 +243,9 @@ class LinkValidateUnitTest extends BackdropUnitTestCase {
       'http://25.0.0/', // Bad ip!
       'http://4827.0.0.2/',
       '//www.example.com/',
+      'http://-a.com/',
+      'http://a-.com/',
+      'http://-.com/',
       'http://www.-fudge.com/', // Domains can't have sections starting with a dash.
     );
     foreach ($links as $link) {
