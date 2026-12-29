@@ -20,7 +20,7 @@ abstract class FileTransferFTP extends FileTransfer {
    *   The FTP password.
    * @param string $hostname
    *   The FTP hostname.
-   * @param string $port
+   * @param int $port
    *   The FTP port.
    */
   public function __construct($jail, $username, $password, $hostname, $port) {

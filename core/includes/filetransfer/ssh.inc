@@ -6,7 +6,25 @@
 class FileTransferSSH extends FileTransfer implements FileTransferChmodInterface {
 
   /**
-   * {@inheritdoc}
+   * The connection to a remote SSH server.
+   *
+   * @var resource|false
+   */
+  public $connection;
+
+  /**
+   * @param string $jail
+   *   The full path where all file operations performed by this object will
+   *   be restricted to. This prevents the FileTransfer classes from being
+   *   able to touch other parts of the filesystem.
+   * @param string $username
+   *   The SSH user name.
+   * @param string $password
+   *   The SSH password.
+   * @param string $hostname
+   *   The SSH hostname.
+   * @param int $port
+   *   The SSH port.
    */
   public function __construct($jail, $username, $password, $hostname = "localhost", $port = 22) {
     $this->username = $username;

@@ -54,7 +54,7 @@ abstract class FileTransfer {
   /**
    * The chroot path for this connection.
    *
-   * @var string|string
+   * @var string|false
    */
   private $chroot;
 
@@ -121,7 +121,7 @@ abstract class FileTransfer {
    * @param string $name
    *   The name of the variable to return.
    *
-   * @return string|bool
+   * @return string|bool|void
    *   The variable specified in $name.
    */
   public function __get($name) {
@@ -309,7 +309,7 @@ abstract class FileTransfer {
    *
    * @param string $path
    *   The path to modify.
-   * @param string $strip_chroot
+   * @param bool $strip_chroot
    *   Whether to remove the path in $this->chroot.
    *
    * @return string
