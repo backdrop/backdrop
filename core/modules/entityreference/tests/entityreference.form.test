@@ -189,9 +189,14 @@ class EntityReferenceFormTestCase extends BackdropWebTestCase {
       ));
     }
 
+    // Autocomplete requests need a token, get it from the node form.
+    $this->backdropGet('node/add/' . $type_referencing->type);
+    $elements = $this->xpath('//input[@data-autocomplete-token and contains(@value, "entityreference/autocomplete")]');
+    $token = (string) $elements[0]['data-autocomplete-token'];
+
     // Call the autocomplete callback.
     $path = 'entityreference/autocomplete/single/' . $field_name . '/node/' . $type_referencing->type . '/NULL/' . $title;
-    $result = $this->backdropGet($path);
+    $result = $this->backdropGet($path, array('query' => array('token' => $token)));
     $matches = backdrop_json_decode($result);
 
     $this->assertEqual(count($matches), $limit, 'The autocomplete results are limited to ' . $limit . ' items.');
