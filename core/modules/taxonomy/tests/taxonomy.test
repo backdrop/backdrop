@@ -1489,6 +1489,15 @@ class TaxonomyTermIndexTestCase extends TaxonomyWebTestCase {
       $duplicate_rejected,
       'The primary key prevents duplicate node/term relationships.'
     );
+
+    // Running the update again should not cause an exception.
+    try {
+      $this->updateTaxonomyIndexPrimaryKey();
+      $this->pass('The update can be safely run a second time.');
+    }
+    catch (Exception $e) {
+      $this->fail('The update cannot be safely run a second time: ' . $e->getMessage());
+    }
   }
 
   /**
