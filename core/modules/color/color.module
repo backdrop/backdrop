@@ -605,8 +605,10 @@ function color_save_configuration($theme_name, $theme_info, $palette) {
     @backdrop_rmdir($file);
   }
 
-  // Don't render the default colorscheme, use the standard theme instead.
-  if (empty($palette) || implode(',', color_get_palette($theme_name, TRUE)) == implode(',', $palette)) {
+  // Don't render the default colorscheme, use the standard theme instead. The
+  // order of the colors may differ, because a theme can arrange the fields on
+  // its settings form in a different order than in its color.inc file.
+  if (empty($palette) || $palette == color_get_palette($theme_name, TRUE)) {
     return NULL;
   }
 
@@ -903,7 +905,9 @@ function _color_unpack($hex, $normalize = FALSE) {
 function _color_pack($rgb, $normalize = FALSE) {
   $out = 0;
   foreach ($rgb as $k => $v) {
-    $out |= (((int) $v * ($normalize ? 255 : 1)) << (16 - $k * 8));
+    // Normalized values are between 0 and 1, so multiply before converting to
+    // an integer.
+    $out |= ((int) round($v * ($normalize ? 255 : 1)) << (16 - $k * 8));
   }
 
   return '#' . str_pad(dechex($out), 6, 0, STR_PAD_LEFT);
