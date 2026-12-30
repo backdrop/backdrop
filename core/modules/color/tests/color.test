@@ -182,6 +182,44 @@ class ColorTestCase extends BackdropWebTestCase {
   }
 
   /**
+   * Tests that colors survive being unpacked and packed again.
+   */
+  public function testColorPack() {
+    foreach (array('#000000', '#ffffff', '#3c4350', '#0074bd', '#010203') as $color) {
+      $this->assertIdentical(_color_pack(_color_unpack($color)), $color, format_string('@color is unchanged.', array('@color' => $color)));
+      $this->assertIdentical(_color_pack(_color_unpack($color, TRUE), TRUE), $color, format_string('@color is unchanged when normalized.', array('@color' => $color)));
+    }
+  }
+
+  /**
+   * Tests the default and a predefined color scheme in Basis.
+   */
+  public function testBasisSchemes() {
+    theme_enable(array('basis'));
+    $settings_path = 'admin/appearance/settings/basis';
+    $this->backdropLogin($this->bigUser);
+
+    // Basis arranges the color fields in a different order than color.inc.
+    // Saving the default colors should still not generate any CSS files.
+    $this->backdropPost($settings_path, array(), t('Save theme settings'));
+    $this->assertText(t('The configuration options have been saved.'));
+    $this->assertNull(config_get('basis.settings', 'color'), 'No color settings are saved for the default color scheme.');
+
+    // Colors that are not in the palette are shifted along with it.
+    $this->backdropPost($settings_path, array('scheme' => 'plum'), t('Save theme settings'));
+    $stylesheet_content = '';
+    foreach ((array) config_get('basis.settings', 'color.stylesheets') as $stylesheet) {
+      if (backdrop_basename($stylesheet) == 'skin.css') {
+        $stylesheet_content = file_get_contents($stylesheet);
+      }
+    }
+    $this->assertTrue(strpos($stylesheet_content, 'background: #4c1c58') !== FALSE, 'A palette color was replaced in the Basis stylesheet.');
+    $matched = preg_match('/\.pager-item a:hover \{\s*background: (#[0-9a-f]{6});/', $stylesheet_content, $matches);
+    $this->assertTrue($matched, 'The hover color of the pager was found.');
+    $this->assertEqual($matched ? $matches[1] : '', '#4f4f4f', 'A color that is not in the palette was shifted, and did not turn black.');
+  }
+
+  /**
    * Test the Bartik legacy color mode.
    */
   public function testBartikLegacy() {
