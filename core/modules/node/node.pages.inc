@@ -33,10 +33,10 @@ function node_add_page() {
     if (node_access('create', $node_type->type)) {
       $href_url_friendly = str_replace('_', '-', $node_type->type);
       $content[$node_type->type] = array(
-        'title' => t($node_type->name),
+        'title' => node_type_get_name($node_type->type),
         'href'=>'node/add/' . $href_url_friendly,
         'localized_options' => array('html' => FALSE),
-        'description' => t($node_type->description),
+        'description' => node_type_get_translated($node_type, 'description'),
       );
     }
   }
@@ -68,7 +68,6 @@ function node_add_page() {
 function node_add($type) {
   global $user;
 
-  $types = node_type_get_types();
   /** @var Node $node */
   $node = entity_create('node', array(
     'uid' => $user->uid,
@@ -76,7 +75,7 @@ function node_add($type) {
     'type' => $type,
     'langcode' => LANGUAGE_NONE,
   ));
-  backdrop_set_title(t('Create @name', array('@name' => t($types[$type]->name))), PASS_THROUGH);
+  backdrop_set_title(t('Create @name', array('@name' => node_type_get_name($type))), PASS_THROUGH);
   $output = backdrop_get_form($type . '_node_form', $node);
 
   return $output;
@@ -150,10 +149,11 @@ function node_form($form, &$form_state, Node $node) {
   // in 'TYPE-node-form' potentially clashes with third-party class names.
   $form['#attributes']['class'][0] = backdrop_html_class('node-' . $node->type . '-form');
 
+  $help = node_type_get_translated($node_type, 'help');
   $form['help'] = array(
     '#type' => 'help',
-    '#markup' => filter_xss_admin($node_type->help),
-    '#access' => !empty($node_type->help),
+    '#markup' => filter_xss_admin($help),
+    '#access' => $help !== '',
     '#weight' => -500,
   );
 

@@ -206,6 +206,108 @@ function locale_update_dependencies() {
 }
 
 /**
+ * Copies the translations of a string from one context to another.
+ *
+ * This is intended for use in update hooks when a string that was previously
+ * translated in one context (usually the empty context) is changed to be
+ * translated in a new context, such as when a config value is added to its
+ * file's "_config_translatables" list and becomes translated with the
+ * "config:[config_name]:[key]" context. Copying the translations prevents
+ * existing translations from being lost.
+ *
+ * The original string and its translations are left in place, as the string
+ * may still be used elsewhere in its original context. Existing translations
+ * in the new context are never overwritten.
+ *
+ * Example usage in an update hook of another module:
+ * @code
+ * if (module_exists('locale')) {
+ *   module_load_install('locale');
+ *   $name = config_get('example.type.foo', 'name');
+ *   locale_copy_translations_to_context($name, 'config:example.type.foo:name');
+ * }
+ * @endcode
+ *
+ * @param string $source
+ *   The untranslated source string.
+ * @param string $new_context
+ *   The context to copy the translations into.
+ * @param string $old_context
+ *   (optional) The context to copy the translations from. Defaults to the empty
+ *   context, which is used by t() when no context is given.
+ *
+ * @return int
+ *   The number of translations that were copied.
+ *
+ * @since 1.36.0 Function added.
+ */
+function locale_copy_translations_to_context($source, $new_context, $old_context = '') {
+  if (!is_string($source) || $source === '' || $new_context === $old_context) {
+    return 0;
+  }
+  if (!db_table_exists('locales_source') || !db_table_exists('locales_target')) {
+    return 0;
+  }
+
+  $old = db_query("SELECT lid, location, version FROM {locales_source} WHERE source = :source AND context = :context", array(
+    ':source' => $source,
+    ':context' => (string) $old_context,
+  ))->fetchObject();
+  if (!$old) {
+    return 0;
+  }
+  $targets = db_query("SELECT translation, language, plid, plural FROM {locales_target} WHERE lid = :lid", array(
+    ':lid' => $old->lid,
+  ))->fetchAll();
+  if (empty($targets)) {
+    return 0;
+  }
+
+  $new_lid = db_query("SELECT lid FROM {locales_source} WHERE source = :source AND context = :context", array(
+    ':source' => $source,
+    ':context' => (string) $new_context,
+  ))->fetchField();
+  if (!$new_lid) {
+    $new_lid = db_insert('locales_source')
+      ->fields(array(
+        'location' => $old->location,
+        'source' => $source,
+        'context' => (string) $new_context,
+        'version' => $old->version,
+      ))
+      ->execute();
+  }
+
+  $copied = 0;
+  foreach ($targets as $target) {
+    $exists = db_query("SELECT 1 FROM {locales_target} WHERE lid = :lid AND language = :language AND plural = :plural", array(
+      ':lid' => $new_lid,
+      ':language' => $target->language,
+      ':plural' => $target->plural,
+    ))->fetchField();
+    if (!$exists) {
+      db_insert('locales_target')
+        ->fields(array(
+          'lid' => $new_lid,
+          'translation' => $target->translation,
+          'language' => $target->language,
+          'plid' => $target->plid,
+          'plural' => $target->plural,
+        ))
+        ->execute();
+      $copied++;
+    }
+  }
+
+  // Clear the cached translations so the new ones are used.
+  if ($copied) {
+    cache()->deletePrefix('locale:');
+  }
+
+  return $copied;
+}
+
+/**
  * @addtogroup updates-7.x-to-1.x
  * @{
  */

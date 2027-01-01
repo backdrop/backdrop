@@ -174,7 +174,13 @@ function node_tokens($type, $tokens, array $data = array(), array $options = arr
 
         case 'content-type':
         case 'type-name': // Deprecated.
-          $type_name = node_type_get_name($node);
+          // Only translate if a language is specified, so that generated
+          // values such as URL aliases do not vary by the current language.
+          $type_info = node_type_get_type($node);
+          $type_name = '';
+          if ($type_info) {
+            $type_name = $language_code ? node_type_get_translated($type_info, 'name', $language_code) : $type_info->name;
+          }
           $replacements[$original] = $sanitize ? check_plain($type_name) : $type_name;
           break;
 
@@ -289,7 +295,8 @@ function node_tokens($type, $tokens, array $data = array(), array $options = arr
     foreach ($tokens as $name => $original) {
       switch ($name) {
         case 'name':
-          $replacements[$original] = $sanitize ? check_plain($node_type->name) : $node_type->name;
+          $type_name = $language_code ? node_type_get_translated($node_type, 'name', $language_code) : $node_type->name;
+          $replacements[$original] = $sanitize ? check_plain($type_name) : $type_name;
           break;
 
         case 'machine-name':
@@ -298,7 +305,8 @@ function node_tokens($type, $tokens, array $data = array(), array $options = arr
           break;
 
         case 'description':
-          $replacements[$original] = $sanitize ? filter_xss($node_type->description) : $node_type->description;
+          $description = $language_code ? node_type_get_translated($node_type, 'description', $language_code) : $node_type->description;
+          $replacements[$original] = $sanitize ? filter_xss($description) : $description;
           break;
 
         case 'node-count':

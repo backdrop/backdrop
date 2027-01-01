@@ -1,5 +1,11 @@
 {
     "_config_name": "node.type.test",
+    "_config_translatables": [
+        "name",
+        "description",
+        "help",
+        "title_label"
+    ],
     "name": "Test type",
     "type": "test",
     "module": "node_test",
