@@ -1300,7 +1300,7 @@ class SiteMaintenanceTestCase extends BackdropWebTestCase {
   protected $profile = 'testing';
 
   function setUp() {
-    parent::setUp();
+    parent::setUp('system_test');
 
     // Create a user allowed to access site in maintenance mode.
     $this->user = $this->backdropCreateUser(array('access site in maintenance mode'));
@@ -1420,6 +1420,83 @@ class SiteMaintenanceTestCase extends BackdropWebTestCase {
     );
     $this->backdropPost('admin/config/development/maintenance', $edit, 'Save configuration');
     $this->assertRaw('The site is no longer in maintenance mode.');
+  }
+
+  /**
+   * Tests the option to clear cached pages when enabling maintenance mode.
+   */
+  public function testSiteMaintenanceClearPageCache() {
+    $form_path = 'admin/config/development/maintenance';
+    $path = 'system-test/hello-world';
+    $offline_message = format_string('@site is currently under maintenance. We should be back shortly. Thank you for your patience.', array('@site' => config_get('system.core', 'site_name')));
+
+    // The option is not available when pages are not cached.
+    config_set('system.core', 'cache', 0);
+    $this->backdropGet($form_path);
+    $this->assertNoFieldByName('maintenance_mode_clear_page_cache', NULL, 'The option to clear cached pages is not shown when pages are not cached.');
+
+    // The option is available, but off by default, when pages are cached. The
+    // maximum age has to be longer than this test takes, so that the cached
+    // page does not expire by itself.
+    config_set('system.core', 'cache', 1);
+    config_set('system.core', 'page_cache_background_fetch', 0);
+    config_set('system.core', 'page_cache_maximum_age', 300);
+    $this->backdropGet($form_path);
+    $this->assertNoFieldChecked('edit-maintenance-mode-clear-page-cache', 'The option to clear cached pages is off by default.');
+
+    // Fill the page cache as an anonymous visitor.
+    $this->backdropLogout();
+    $this->backdropGet($path);
+    $this->assertEqual($this->backdropGetHeader('X-Backdrop-Cache'), 'MISS', 'Page was not cached.');
+    // The page is saved to the cache after the response has been sent, so give
+    // it some time.
+    $cached = FALSE;
+    for ($i = 0; $i < 5 && !$cached; $i++) {
+      sleep(1);
+      $this->backdropGet($path);
+      $cached = ($this->backdropGetHeader('X-Backdrop-Cache') == 'HIT');
+    }
+    $this->assertTrue($cached, 'Page was cached.');
+
+    // Turn on maintenance mode without clearing the cached pages.
+    $this->backdropLogin($this->admin_user);
+    $edit = array(
+      'maintenance_mode' => TRUE,
+    );
+    $this->backdropPost($form_path, $edit, 'Save configuration');
+    $this->assertNoText('Cached pages have been cleared.');
+    $this->backdropLogout();
+    $this->backdropGet($path);
+    $this->assertResponse(200);
+    $this->assertEqual($this->backdropGetHeader('X-Backdrop-Cache'), 'HIT', 'The cached page is still shown in maintenance mode.');
+
+    // Save the form again, this time clearing the cached pages.
+    $this->backdropLogin($this->admin_user);
+    $edit = array(
+      'maintenance_mode' => TRUE,
+      'maintenance_mode_clear_page_cache' => TRUE,
+    );
+    $this->backdropPost($form_path, $edit, 'Save configuration');
+    $this->assertText('Cached pages have been cleared.');
+    $this->backdropLogout();
+    $this->backdropGet($path);
+    $this->assertResponse(503);
+    $this->assertText($offline_message);
+
+    // Turn off maintenance mode. The option is remembered, but nothing is
+    // cleared.
+    $this->backdropLogin($this->admin_user);
+    $edit = array(
+      'maintenance_mode' => FALSE,
+    );
+    $this->backdropPost($form_path, $edit, 'Save configuration');
+    $this->assertNoText('Cached pages have been cleared.');
+    $this->backdropGet($form_path);
+    $this->assertFieldChecked('edit-maintenance-mode-clear-page-cache', 'The option to clear cached pages is remembered.');
+    $this->backdropLogout();
+    $this->backdropGet($path);
+    $this->assertResponse(200);
+    $this->assertNoText($offline_message);
   }
 }
 
