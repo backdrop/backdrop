@@ -8,7 +8,7 @@
  * Database configuration:
  *
  * Most sites can configure their database by entering the connection details
- * below. For advanced configurations additions may include:
+ * below. Advanced configurations may include:
  *   - Custom values to override the defaults:
  *     - 'port' - default: NULL (uses MySQL/MariaDB server default of 3306)
  *     - 'prefix' - default: ''
