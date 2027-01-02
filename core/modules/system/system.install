@@ -3940,16 +3940,21 @@ function system_update_1107() {
 }
 
 /**
- * Add a setting to explicitly enable the default rss.xml feed.
  * Rebuild menu router to require tokens on autocomplete callbacks.
  */
 function system_update_1108() {
+  state_set('menu_rebuild_needed', TRUE);
+}
+
+/**
+ * Add a setting to explicitly enable the default rss.xml feed.
+ */
+function system_update_1109() {
   $config = config('system.core');
   if ($config->get('rss_xml_enabled') === NULL) {
     $config->set('rss_xml_enabled', TRUE);
     $config->save();
   }
-  state_set('menu_rebuild_needed', TRUE);
 }
 
 /**
