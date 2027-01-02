@@ -95,6 +95,7 @@ function backdrop_load_updates() {
  *
  * @param string $module
  *   A module name.
+ *
  * @return array|false
  *   If the module has updates, an unindexed array of available updates sorted
  *   by the order they should be executed. Otherwise, FALSE.
@@ -153,6 +154,7 @@ function backdrop_get_schema_versions($module) {
  * @param bool $array
  *   Set to TRUE if you want to get information about all modules in the
  *   system.
+ *
  * @return int|array
  *   The currently installed schema version, or SCHEMA_UNINSTALLED if the
  *   module is not installed. Or an array of all module version info.
@@ -185,7 +187,7 @@ function backdrop_get_installed_schema_version($module, $reset = FALSE, $array =
  *
  * @param string $module
  *   A module name.
- * @param string $version
+ * @param int $version
  *   The new schema version.
  */
 function backdrop_set_installed_schema_version($module, $version) {
@@ -356,6 +358,7 @@ abstract class DatabaseTasks {
    * Ensure the PDO driver is supported by the version of PHP in use.
    *
    * @return bool
+   *   TRUE if the PDO driver is available, FALSE otherwise.
    */
   protected function hasPdoDriver() {
     return in_array($this->pdoDriver, PDO::getAvailableDrivers());
@@ -385,6 +388,7 @@ abstract class DatabaseTasks {
    * Check whether Backdrop is installable on the database.
    *
    * @return bool
+   *   TRUE if Backdrop can be installed on this database, FALSE otherwise.
    */
   public function installable() {
     return $this->hasPdoDriver() && empty($this->error);
@@ -555,8 +559,7 @@ abstract class DatabaseTasks {
   }
 
   /**
-   * Run SQL tests to ensure the database can execute commands with the current
-   * user.
+   * Runs an SQL test to ensure the database user can execute a command.
    *
    * @param string $query
    *   The prepared statement query to run.
@@ -565,9 +568,12 @@ abstract class DatabaseTasks {
    * @param string $fail
    *   The message if query fails.
    * @param bool $fatal
-   *   Flag to return. By default, FALSE.
+   *   (optional) Whether a failure should prevent any further tasks from
+   *   running. Defaults to FALSE.
    *
-   * @return null|bool
+   * @return bool|null
+   *   NULL if the query succeeded. If it failed, FALSE when $fatal is TRUE, or
+   *   TRUE otherwise.
    */
   protected function runTestQuery($query, $pass, $fail, $fatal = FALSE) {
     try {
@@ -622,7 +628,7 @@ abstract class DatabaseTasks {
    * @return array
    *   The options form array.
    */
-  public function getFormOptions(array $database) {
+  public function getFormOptions($database) { // phpcs:ignore
     $form['database'] = array(
       '#type' => 'textfield',
       '#title' => st('MySQL Database name'),
@@ -706,7 +712,7 @@ abstract class DatabaseTasks {
    * @return array
    *   An array of driver configuration errors, keyed by form element name.
    */
-  public function validateDatabaseSettings(array $database) {
+  public function validateDatabaseSettings($database) { // phpcs:ignore
     $errors = array();
 
     // Verify the table prefix.
@@ -1061,7 +1067,7 @@ function backdrop_install_system() {
  *   all modules in this list have already been disabled before this function
  *   is called.
  * @param bool $uninstall_dependents
- *   (Optional)
+ *   (optional) Whether to check for dependent modules. Defaults to TRUE.
  *   - If TRUE, dependency-checking is enabled. This means that any modules
  *     dependent on the passed-in module(s) are checked to see if they're
  *     already uninstalled, or if they're included in $module_list. If all
@@ -1364,6 +1370,7 @@ function backdrop_requirements_url($severity) {
  *   An associative array of additional options.
  *
  * @return string
+ *   The translated string.
  *
  * @see t()
  * @see get_t()
@@ -1643,6 +1650,7 @@ function _install_find_profile_file($profile_name, $file_extension = 'profile') 
  *   The name of the driver.
  *
  * @return true
+ *   TRUE if all tasks ran. A DatabaseTaskException is thrown on failure.
  */
 function db_run_tasks($driver) {
   db_installer_object($driver)->runTasks();

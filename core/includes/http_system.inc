@@ -22,11 +22,14 @@
  */
 interface BackdropHTTPSystemInterface {
   /**
+   * Performs an HTTP request.
+   *
    * @param string $url
    *   A string containing a fully qualified URI.
    * @param array $options
    *   An array of options adjusting the behavior of the request. This array
    *   of options matches backdrop_http_request().
+   *
    * @return stdClass
    *   An object with the returned data from the request. This object should
    *   match that returned by backdrop_http_request().

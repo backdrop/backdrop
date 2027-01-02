@@ -351,9 +351,9 @@ function image_resize(stdClass $image, $width, $height) {
  *
  * @param stdClass $image
  *   An image object returned by image_load().
- * @param int $degrees
+ * @param int|float $degrees
  *   The number of (clockwise) degrees to rotate the image.
- * @param string|null $background
+ * @param int|string|null $background
  *   An hexadecimal integer specifying the background color to use for the
  *   uncovered area of the image after the rotation. E.g. 0x000000 for black,
  *   0xff00ff for magenta, and 0xffffff for white. For images that support

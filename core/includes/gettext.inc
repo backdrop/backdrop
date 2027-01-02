@@ -18,8 +18,10 @@
 /**
  * Parses Gettext Portable Object information and inserts it into the database.
  *
- * @param File $file
- *   Backdrop file object corresponding to the PO file to import.
+ * @param File|stdClass $file
+ *   Backdrop file object corresponding to the PO file to import. This may also
+ *   be a plain object as returned by file_scan_directory(), such as during
+ *   installation.
  * @param string $langcode
  *   Language code.
  * @param int $mode
@@ -29,7 +31,7 @@
  * @return bool
  *   TRUE if the import was successful, FALSE otherwise.
  */
-function _locale_import_po(File $file, $langcode, $mode) {
+function _locale_import_po($file, $langcode, $mode) {
   // Check if we have the language already in the database.
   if (!language_load($langcode)) {
     backdrop_set_message(t('The language selected for import is not supported.'), 'error');
@@ -91,18 +93,20 @@ function _locale_import_po(File $file, $langcode, $mode) {
  *
  * @param string $op
  *   Storage operation type: db-store or mem-store.
- * @param File $file
- *   Backdrop file object corresponding to the PO file to import.
+ * @param File|stdClass $file
+ *   Backdrop file object corresponding to the PO file to import. This may also
+ *   be a plain object as returned by file_scan_directory(), such as during
+ *   installation.
  * @param int $mode
  *   Should existing translations be replaced LOCALE_IMPORT_KEEP or
  *   LOCALE_IMPORT_OVERWRITE.
  * @param string $langcode
  *   Language code.
  *
- * @return NULL|FALSE
+ * @return false|null
  *   NULL return value on success. FALSE upon failure.
  */
-function _locale_import_read_po($op, File $file, $mode = NULL, $langcode = NULL) {
+function _locale_import_read_po($op, $file, $mode = NULL, $langcode = NULL) {
 
   // The file will get closed by PHP on returning from this function.
   $fd = fopen($file->uri, 'rb');
@@ -355,12 +359,14 @@ function _locale_import_read_po($op, File $file, $mode = NULL, $langcode = NULL)
  *
  * @param string $message
  *   The message to be translated.
- * @param File $file
- *   Backdrop file object corresponding to the PO file to import.
+ * @param File|stdClass $file
+ *   Backdrop file object corresponding to the PO file to import. This may also
+ *   be a plain object as returned by file_scan_directory(), such as during
+ *   installation.
  * @param int|null $lineno
  *   An optional line number argument.
  */
-function _locale_import_message($message, File $file, $lineno = NULL) {
+function _locale_import_message($message, $file, $lineno = NULL) {
   $vars = array('%filename' => $file->filename);
   if (isset($lineno)) {
     $vars['%line'] = $lineno;
@@ -381,7 +387,7 @@ function _locale_import_message($message, File $file, $lineno = NULL) {
  *   LOCALE_IMPORT_OVERWRITE.
  * @param string|null $langcode
  *   Language to store the string in.
- * @param File|null $file
+ * @param File|stdClass|null $file
  *   Object representation of file being imported, only required when op is
  *   'db-store'.
  *
@@ -389,7 +395,7 @@ function _locale_import_message($message, File $file, $lineno = NULL) {
  *   If the operation is a "report" operation, an array is returned with
  *   information about currently stored strings. Other operations return NULL.
  */
-function _locale_import_one_string($op, ?array $value = NULL, $mode = NULL, $langcode = NULL, ?File $file = NULL) {
+function _locale_import_one_string($op, ?array $value = NULL, $mode = NULL, $langcode = NULL, $file = NULL) {
   $report = &backdrop_static(__FUNCTION__, array(
     'additions' => 0,
     'updates' => 0,
@@ -1093,6 +1099,8 @@ function _locale_export_po(?stdClass $language = NULL, $output = NULL) {
  *   The string to parse onto multiple lines.
  *
  * @return string
+ *   The string, quoted and escaped for a PO file, split over multiple lines if
+ *   needed.
  */
 function _locale_export_string($str) {
   $stri = addcslashes($str, "\0..\37\\\"");
@@ -1133,7 +1141,7 @@ function _locale_export_string($str) {
  * @param string $str
  *   Text for the PO file.
  * @param int $len
- *   Length of the word.
+ *   The maximum line length.
  *
  * @return string
  *   String separated by newlines.
@@ -1170,6 +1178,7 @@ function _locale_export_wrap($str, $len) {
  *   String from which to remove plural index.
  *
  * @return string
+ *   The string with plural index information removed.
  */
 function _locale_export_remove_plural($entry) {
   return preg_replace('/(@count)\[[0-9]\]/', '\\1', $entry);

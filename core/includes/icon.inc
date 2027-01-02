@@ -38,6 +38,7 @@
  *     overridden, but an icon can still be added.
  *
  * @return string
+ *   The HTML for the icon, or an HTML comment if the icon is not found.
  *
  * @see https://docs.backdropcms.org/documentation/icon-api
  *
@@ -137,9 +138,11 @@ function icon_get_path($icon_name, $immutable = FALSE) {
  *
  * @param string $icon_name
  *   The icon name to be located.
+ * @param string|null $theme
+ *   (optional) The theme to check. Defaults to the current theme.
  *
- * @return string|void
- *   The path to the icon if found.
+ * @return string|null
+ *   The path to the icon if found, or NULL otherwise.
  *
  * @see icon()
  * @private
@@ -180,8 +183,8 @@ function _icon_from_theme($icon_name, $theme = NULL) {
  * @param string $icon_name
  *   The icon name to be located.
  *
- * @return string|void
- *   The path to the icon if found.
+ * @return string|null
+ *   The path to the icon if found, or NULL otherwise.
  *
  * @see icon()
  * @private
@@ -216,8 +219,8 @@ function _icon_from_module($icon_name) {
  * @param string $icon_name
  *   The icon name to be located.
  *
- * @return string|void
- *   The path to the icon if found.
+ * @return string|null
+ *   The path to the icon if found, or NULL otherwise.
  *
  * @see icon()
  * @private
@@ -240,7 +243,9 @@ function _icon_from_core($icon_name) {
  *   An icon name, with no extension, such as "home" or "info". If omitted,
  *   all icon info will be returned.
  *
- * @return array
+ * @return array|null
+ *   An array of icon info keyed by icon name, or the info for a single icon if
+ *   $icon_name is provided. NULL if the requested icon is not found.
  *
  * @since 1.28.0 Function added.
  */
@@ -350,6 +355,7 @@ function theme_icon(array $variables) {
  *
  * @param string $icon_name
  *   The icon name to load details for. If empty, load all icons.
+ *
  * @return array
  *   An array of icon details, keyed by icon name:
  *    - All icons, if no $icon_name was provided
@@ -528,7 +534,7 @@ function icon_allowed_styles() {
     'thin' => 'Thin',
     'light' => 'Light',
     'bold' => 'Bold',
-    'duotone' => 'Duotone'
+    'duotone' => 'Duotone',
   );
 
   backdrop_alter('icon_allowed_styles', $allowed_styles);

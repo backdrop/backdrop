@@ -134,6 +134,7 @@ function install_backdrop(array $settings = array()) {
  * array that is passed on to the form submission via backdrop_form_submit()).
  *
  * @return array
+ *   An array of default installation state values.
  *
  * @see backdrop_form_submit()
  */
@@ -887,6 +888,7 @@ function install_verify_completed_task() {
  * Verifies if UTF8 MB4 support is available in the database.
  *
  * @return bool
+ *   TRUE if the database supports utf8mb4, FALSE otherwise.
  */
 function install_verify_database_utf8mb4() {
   try {
@@ -901,6 +903,7 @@ function install_verify_database_utf8mb4() {
  * Verifies the existing settings in settings.php.
  *
  * @return bool
+ *   TRUE if settings.php contains valid database settings, FALSE otherwise.
  */
 function install_verify_settings() {
   global $databases;
@@ -922,6 +925,7 @@ function install_verify_settings() {
  * Verifies the PDO library.
  *
  * @return bool
+ *   TRUE if a compatible version of PDO is available, FALSE otherwise.
  */
 function install_verify_pdo() {
   // PDO was moved to PHP core in 5.2.0, but the old extension (targeting 5.0
@@ -996,6 +1000,7 @@ function install_backup_location(&$install_state) {
  *   An array of information about the current installation state.
  *
  * @return array
+ *   The form array.
  *
  * @see install_settings_form_validate()
  * @see install_settings_form_submit()
@@ -1083,6 +1088,8 @@ function install_settings_form_validate(array $form, array &$form_state) {
  *   Settings file name.
  *
  * @return array
+ *   An array of error messages keyed by form element name. Empty if there are
+ *   no errors.
  */
 function install_database_errors(array $database, $settings_file) {
   global $databases;
@@ -1177,6 +1184,8 @@ function install_settings_form_submit($form, &$form_state) {
  * Finds all .profile files.
  *
  * @return array
+ *   An array of file objects for each profile, keyed by profile name, as
+ *   returned by file_scan_directory().
  */
 function install_find_profiles() {
   $core_profiles = file_scan_directory('./core/profiles', '/\.profile$/', array('key' => 'name'));
@@ -1230,6 +1239,7 @@ function install_select_profile(array &$install_state) {
  *
  * @param array $profiles
  *   A list of installation profiles.
+ *
  * @return string|null
  *   The selected profile from $_POST, or the automatically selected profile if
  *   possible to determine one without prompting the user. If no profile can
@@ -1290,6 +1300,7 @@ function _install_select_profile(array $profiles) {
  *   Array of .profile files, as returned from file_scan_directory().
  *
  * @return array
+ *   The form array.
  *
  * @ingroup forms
  */
@@ -1357,6 +1368,8 @@ function install_select_profile_form(array $form, array &$form_state, array $pro
  * Find all .po files useful for the installer.
  *
  * @return array
+ *   An array of translation file objects, each with a 'langcode' property.
+ *   English is always included first, with no translation file.
  */
 function install_find_translations() {
   $files = install_find_translation_files();
@@ -2159,11 +2172,11 @@ function install_import_translations_remaining(array &$install_state) {
 /**
  * Finishes importing files at end of installation.
  *
+ * Sets a message informing the user that the installation is complete, then
+ * redirects to the front page (unless running from the command line).
+ *
  * @param array $install_state
  *   An array of information about the current installation state.
- *
- * @return void
- *   Sets a message informing the user that the installation is complete.
  */
 function install_finished(array &$install_state) {
   // Flush all caches to ensure that any full bootstraps during the installer

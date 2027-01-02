@@ -78,9 +78,9 @@ function backdrop_depth_first_search(array &$graph) {
  *   An associative array. The key 'last_visit_order' stores a list of the
  *   vertices visited. The key components stores list of vertices belonging
  *   to the same the component.
- * @param string $start
+ * @param string|int $start
  *   An arbitrary vertex where we started traversing the graph.
- * @param string|null $component
+ * @param string|int|null $component
  *   The component of the last vertex.
  *
  * @see backdrop_depth_first_search()
