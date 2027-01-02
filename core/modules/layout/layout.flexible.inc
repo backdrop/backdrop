@@ -597,7 +597,7 @@ function layout_flexible_template_edit_row_form($form, &$form_state, LayoutFlexi
     '#title' => t('Row ID'),
     '#type' => 'textfield',
     '#default_value' => isset($row_data['id']) ? $row_data['id'] : '',
-    '#description' => t('Allows linking directly to this row. For example, enter <code>about</code> to link to this row with <code>#about</code>. Use lowercase letters, numbers, and hyphens. If something else on the page already uses this ID, a number is added to the row ID and the link will not go to this row.'),
+    '#description' => t('Allows linking directly to this row. For example, enter <code>about</code> to link to this row with <code>#about</code>. Use lowercase letters, numbers, and hyphens.'),
   );
 
   $form['actions'] = array('#type' => 'actions');
