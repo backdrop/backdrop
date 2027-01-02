@@ -1114,6 +1114,7 @@ function layout_autoload_info() {
     // Styles.
     'LayoutStyle' => 'plugins/styles/layout_style_default.inc',
     'LayoutStyleDynamic' => 'plugins/styles/layout_style_dynamic.inc',
+    'LayoutStyleCollapsible' => 'plugins/styles/layout_style_collapsible.inc',
 
     // Relationships.
     'LayoutRelationship' => 'plugins/relationships/layout_relationship.inc',
