@@ -8,16 +8,17 @@
  * Database configuration:
  *
  * Most sites can configure their database by entering the connection details
- * below. Advanced configurations may include:
- *   - Custom values to override the defaults:
- *     - 'port' - default: NULL (uses MySQL/MariaDB server default of 3306)
- *     - 'prefix' - default: ''
- *     - 'charset' - default: 'utf8mb4'
- *     - 'collation' - default: 'utf8mb4_general_ci'
- *     - 'driver' - default: 'mysql'
- *   - Primary/replica databases
- *   - Multiple connections
- * See the documentation at https://docs.backdropcms.org/database-configuration
+ * below. The following keys may also be added to override their defaults:
+ * @code
+ *   'port' => 3306,
+ *   'prefix' => '',
+ *   'charset' => 'utf8mb4',
+ *   'collation' => 'utf8mb4_general_ci',
+ *   'driver' => 'mysql',
+ * @endcode
+ *
+ * For advanced configurations, including primary/replica databases or multiple
+ * connections, see https://docs.backdropcms.org/database-configuration
  */
 $database = array(
   'database' => 'database_name',
