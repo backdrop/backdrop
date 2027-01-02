@@ -622,7 +622,9 @@ function template_preprocess_block_collapsible(&$variables) {
   $block = $variables['block'];
   $style = $block->style;
 
-  $variables['inner_attributes'] = array();
+  $variables['inner_attributes'] = array(
+    'class' => 'block-inner',
+  );
   if (!empty($style->settings['open'])) {
     $variables['inner_attributes']['open'] = TRUE;
   }
