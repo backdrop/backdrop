@@ -2397,16 +2397,16 @@ function system_update_1025() {
         'data' => array(
           'module' => 'system',
           'delta' => 'breadcrumb',
+          'uuid' => '55f542fe-0763-453b-ba3e-62677ea559e5',
         ),
-        'uuid' => '55f542fe-0763-453b-ba3e-62677ea559e5',
       ),
       'default' => array(
         'plugin' => 'system:main',
         'data' => array(
           'module' => 'system',
           'delta' => 'main',
+          'uuid' => 'default',
         ),
-        'uuid' => 'default',
       ),
     ),
   );
@@ -3950,3 +3950,19 @@ function system_update_1108() {
  * @} End of "defgroup updates-7.x-to-1.x"
  * The next series of updates should start at 2000.
  */
+
+/**
+ * Fix faulty Default Administrative Layout structure for sites upgraded from Drupal 7.
+ */
+function system_update_1109() {
+  $config = config('layout.layout.admin_default');
+  if (!$config->isNew()) {
+    foreach (array('55f542fe-0763-453b-ba3e-62677ea559e5', 'default') as $id) {
+      if (!empty($config->get('content.' . $id . '.uuid')) && empty($config->get('content.' . $id . '.data.uuid'))) {
+        $config->set('content.' . $id . '.data.uuid', $id);
+        $config->clear('content.' . $id . '.uuid');
+        $config->save();
+      }
+    } 
+  }
+}
