@@ -1,7 +1,7 @@
 <?php
 /**
  * @file
- * FileTransfer class
+ * Base FileTransfer class and related interfaces.
  */
 
 /**
@@ -13,6 +13,13 @@
  * the password should always be asked from the user and never stored. For
  * safety, all methods operate only inside a "jail", by default the Backdrop
  * root.
+ *
+ * @property string|false $chroot
+ *   The chroot path for this connection, set on first access. Managed by
+ *   __get() and __set(), so it must not be declared as a property.
+ * @property resource|object|false $connection
+ *   The connection handle, established on first access. Managed by __get()
+ *   and __set(), so it must not be declared as a property.
  */
 abstract class FileTransfer {
 
@@ -50,13 +57,6 @@ abstract class FileTransfer {
    * @var string
    */
   protected $jail;
-
-  /**
-   * The chroot path for this connection.
-   *
-   * @var string|false
-   */
-  private $chroot;
 
   /**
    * Path to connection chroot.
@@ -121,7 +121,7 @@ abstract class FileTransfer {
    * @param string $name
    *   The name of the variable to return.
    *
-   * @return string|bool|void
+   * @return string|object|false|null
    *   The variable specified in $name.
    */
   public function __get($name) {
@@ -334,9 +334,11 @@ abstract class FileTransfer {
    *   The path to sanitize.
    *
    * @return string
+   *   The sanitized path.
    */
   public function sanitizePath($path) {
-    $path = str_replace('\\', '/', $path); // Windows path sanitization.
+    // Windows path sanitization.
+    $path = str_replace('\\', '/', $path);
     if (substr($path, -1) == '/') {
       $path = substr($path, 0, -1);
     }
@@ -458,7 +460,7 @@ abstract class FileTransfer {
   }
 
   /**
-   * Sets the chroot and changes the jail to match the correct path scheme
+   * Sets the chroot and changes the jail to match the correct path scheme.
    */
   public function setChroot() {
     $this->chroot = $this->findChroot();
@@ -507,13 +509,27 @@ abstract class FileTransfer {
 }
 
 /**
- * FileTransfer Exception
+ * Exception thrown by FileTransfer classes.
  */
 class FileTransferException extends Exception {
+
+  /**
+   * Replacement values for placeholders in the exception message.
+   *
+   * @var array
+   */
   public $arguments;
 
   /**
-   * {@inheritdoc}
+   * Constructs a FileTransferException object.
+   *
+   * @param string $message
+   *   The exception message, which may contain placeholders such as @path.
+   * @param int $code
+   *   (optional) The exception code. Defaults to 0.
+   * @param array $arguments
+   *   (optional) An array of replacements for the placeholders in $message,
+   *   in the format used by t(). Defaults to an empty array.
    */
   public function __construct($message, $code = 0, array $arguments = array()) {
     parent::__construct($message, (int) $code);
@@ -534,7 +550,7 @@ interface FileTransferChmodInterface {
    *   Path to change permissions of.
    * @param int $mode
    *   The new file permission mode to be passed to chmod().
-   * @param boolean $recursive
+   * @param bool $recursive
    *   Pass TRUE to recursively chmod the entire directory specified in $path.
    */
   public function chmodJailed($path, $mode, $recursive);

@@ -1567,7 +1567,7 @@ function file_space_used($uid = NULL, $status = FILE_STATUS_PERMANENT) {
  *   - source: Path to the file before it is moved.
  *   - destination: Path to the file after it is moved (same as 'uri').
  */
-function file_save_upload($form_field_name, $validators = array(), $destination = FALSE, $replace = FILE_EXISTS_RENAME, $delta = NULL) {
+function file_save_upload($form_field_name, array $validators = array(), $destination = FALSE, $replace = FILE_EXISTS_RENAME, $delta = NULL) {
   global $user;
   static $upload_cache;
 
@@ -1667,8 +1667,8 @@ function file_save_upload($form_field_name, $validators = array(), $destination 
       }
       else {
         // If 'file_validate_extensions' is set and the list is empty then the
-        // caller wants to allow any extension. In this case we have to remove the
-        // validator or else it will reject all extensions.
+        // caller wants to allow any extension. In this case we have to remove
+        // the validator or else it will reject all extensions.
         unset($validators['file_validate_extensions']);
       }
     }
@@ -1682,15 +1682,15 @@ function file_save_upload($form_field_name, $validators = array(), $destination 
 
     if (!settings_get('allow_insecure_uploads', 0)) {
       if (!empty($extensions)) {
-        // Munge the filename to protect against possible malicious extension hiding
-        // within an unknown file type (ie: filename.html.foo).
+        // Munge the filename to protect against possible malicious extension
+        // hiding within an unknown file type (ie: filename.html.foo).
         $file->filename = file_munge_filename($file->filename, $extensions);
       }
 
-      // Rename potentially executable files, to help prevent exploits (i.e. will
-      // rename filename.php.foo and filename.php to filename.php_.foo_.txt and
-      // filename.php_.txt, respectively). Don't rename if 'allow_insecure_uploads'
-      // evaluates to TRUE.
+      // Rename potentially executable files, to help prevent exploits (i.e.
+      // will rename filename.php.foo and filename.php to filename.php_.foo_.txt
+      // and filename.php_.txt, respectively). Don't rename if
+      // 'allow_insecure_uploads' evaluates to TRUE.
       if (preg_match('/\.(php|phar|pl|py|cgi|asp|js)(\.|$)/i', $file->filename)) {
         // If the file will be rejected anyway due to a disallowed extension, it
         // should not be renamed; rather, we'll let file_validate_extensions()
@@ -1698,13 +1698,14 @@ function file_save_upload($form_field_name, $validators = array(), $destination 
         if (!isset($validators['file_validate_extensions']) || !file_validate_extensions($file, $extensions)) {
           $file->filemime = 'text/plain';
           if (substr($file->filename, -4) != '.txt') {
-            // The destination filename will also later be used to create the URI.
+            // The destination filename will also later be used to create the
+            // URI.
             $file->filename .= '.txt';
           }
           $file->filename = file_munge_filename($file->filename, $extensions, FALSE);
           backdrop_set_message(t('For security reasons, your upload has been renamed to %filename.', array('%filename' => $file->filename)));
-          // The .txt extension may not be in the allowed list of extensions. We have
-          // to add it here or else the file upload will fail.
+          // The .txt extension may not be in the allowed list of extensions. We
+          // have to add it here or else the file upload will fail.
           if (!empty($validators['file_validate_extensions'][0])) {
             $validators['file_validate_extensions'][0] .= ' txt';
           }
@@ -1730,8 +1731,8 @@ function file_save_upload($form_field_name, $validators = array(), $destination 
       $destination .= '/';
     }
     $file->destination = file_destination($destination . $file->filename, $replace);
-    // If file_destination() returns FALSE then $replace === FILE_EXISTS_ERROR and
-    // there's an existing file, so we need to bail.
+    // If file_destination() returns FALSE then $replace === FILE_EXISTS_ERROR
+    // and there's an existing file, so we need to bail.
     if ($file->destination === FALSE) {
       backdrop_set_message(t('The file %source could not be uploaded because a file by that name already exists in the destination %directory.', array(
         '%source' => $form_field_name,
@@ -2370,7 +2371,6 @@ function file_unsafe_extensions() {
     'shtml',
   );
   // cspell:enable
-
   // Allow the list to be overridden in settings.php:
   return settings_get('file_unsafe_extensions', $unsafe_extensions);
 }

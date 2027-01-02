@@ -6,13 +6,8 @@
 class FileTransferSSH extends FileTransfer implements FileTransferChmodInterface {
 
   /**
-   * The connection to a remote SSH server.
+   * Constructs a FileTransferSSH object.
    *
-   * @var resource|false
-   */
-  public $connection;
-
-  /**
    * @param string $jail
    *   The full path where all file operations performed by this object will
    *   be restricted to. This prevents the FileTransfer classes from being
@@ -110,10 +105,18 @@ class FileTransferSSH extends FileTransfer implements FileTransferChmodInterface
   }
 
   /**
-   * {@inheritdoc}
+   * Checks if a particular path is a directory.
    *
    * WARNING: This is untested.  It is not currently used, but should do the
    * trick.
+   *
+   * @param string $path
+   *   The path to check.
+   *
+   * @return bool
+   *   TRUE if the path is a directory, FALSE otherwise.
+   *
+   * @throws FileTransferException
    */
   public function isDirectory($path) {
     $directory = escapeshellarg($path);
@@ -155,9 +158,10 @@ class FileTransferSSH extends FileTransfer implements FileTransferChmodInterface
   }
 
   /**
-   * {@inheritdoc}
-   *
    * Returns the form to configure the FileTransfer class for SSH.
+   *
+   * @return array
+   *   The connection settings form, with the default port set to 22.
    */
   public function getSettingsForm() {
     $form = parent::getSettingsForm();

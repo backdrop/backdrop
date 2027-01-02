@@ -10,6 +10,8 @@
 abstract class FileTransferFTP extends FileTransfer {
 
   /**
+   * Constructs a FileTransferFTP object.
+   *
    * @param string $jail
    *   The full path where all file operations performed by this object will
    *   be restricted to. This prevents the FileTransfer classes from being
@@ -70,13 +72,6 @@ abstract class FileTransferFTP extends FileTransfer {
  * Extension for file transfer by FTP.
  */
 class FileTransferFTPExtension extends FileTransferFTP implements FileTransferChmodInterface {
-
-  /**
-   * The FTP connection.
-   *
-   * @var \FTP\Connection|false
-   */
-  public $connection;
 
   /**
    * {@inheritdoc}
@@ -194,16 +189,21 @@ class FileTransferFTPExtension extends FileTransferFTP implements FileTransferCh
 
 if (!function_exists('ftp_chmod')) {
   /**
-   * @param \FTP\Connection $ftp_stream
+   * Sets the permissions on a file via FTP.
+   *
+   * Fallback for PHP installations without the native ftp_chmod() function.
+   *
+   * @param resource|\FTP\Connection $ftp_stream
    *   The link identifier of the FTP connection.
-   * @param string $mode
-   *   The FTP mode.
+   * @param int $mode
+   *   The new permissions, given as an octal value.
    * @param string $filename
-   *   Filename.
+   *   The remote file.
    *
    * @return bool
+   *   TRUE on success, FALSE on failure.
    */
-  function ftp_chmod(\FTP\Connection $ftp_stream, $mode, $filename) {
+  function ftp_chmod($ftp_stream, $mode, $filename) {
     return ftp_site($ftp_stream, sprintf('CHMOD %o %s', $mode, $filename));
   }
 }
