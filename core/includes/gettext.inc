@@ -935,7 +935,7 @@ function _locale_import_parse_quoted($string) {
  * @return array
  *   An array of translated strings that can be used to generate an export.
  */
-function _locale_export_get_strings(?stdClass $language = NULL) {
+function _locale_export_get_strings($language = NULL) {
   if (isset($language)) {
     $result = db_query("SELECT s.lid, s.source, s.context, s.location, t.translation, t.plid, t.plural FROM {locales_source} s LEFT JOIN {locales_target} t ON s.lid = t.lid AND t.language = :language ORDER BY t.plid, t.plural", array(':language' => $language->langcode));
   }
@@ -978,7 +978,7 @@ function _locale_export_get_strings(?stdClass $language = NULL) {
  * @return string
  *   The generated PO(T) file contents.
  */
-function _locale_export_po_generate(?stdClass $language = NULL, array $strings = array(), $header = NULL) {
+function _locale_export_po_generate($language = NULL, array $strings = array(), $header = NULL) {
   global $user;
 
   $locale_plurals = state_get('locale_translation_plurals', array());
@@ -1072,7 +1072,7 @@ function _locale_export_po_generate(?stdClass $language = NULL, array $strings =
  *   The PO(T) file to output as a string. See _locale_export_generate_po() on
  *   how it can be generated.
  */
-function _locale_export_po(?stdClass $language = NULL, $output = NULL) {
+function _locale_export_po($language = NULL, $output = NULL) {
   // Log the export event.
   if (isset($language)) {
     $filename = $language->langcode . '.po';
