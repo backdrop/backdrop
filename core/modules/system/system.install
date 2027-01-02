@@ -3958,7 +3958,7 @@ function system_update_1109() {
         $config->clear('content.' . $id . '.uuid');
         $config->save();
       }
-    } 
+    }
   }
 }
 
