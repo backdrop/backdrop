@@ -23,6 +23,7 @@ interface BackdropUpdaterInterface {
    * Checks if the project is installed.
    *
    * @return bool
+   *   TRUE if the project is installed, FALSE otherwise.
    */
   public function isInstalled();
 
@@ -30,11 +31,16 @@ interface BackdropUpdaterInterface {
    * Returns the system name of the project.
    *
    * @param string $directory
-   *  A directory containing a project.
+   *   A directory containing a project.
+   *
+   * @return string
+   *   The system name of the project.
    */
   public static function getProjectName($directory);
 
   /**
+   * Returns the path to the default install location.
+   *
    * @return string
    *   An absolute path to the default install location.
    */
@@ -82,6 +88,12 @@ abstract class Updater implements BackdropUpdaterInterface {
    */
   protected $title;
 
+  /**
+   * Constructs an Updater object.
+   *
+   * @param string $source
+   *   The directory containing the project to install or update.
+   */
   public function __construct($source) {
     $this->source = $source;
     $this->name = self::getProjectName($source);
@@ -98,6 +110,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    *   Directory of a Backdrop project.
    *
    * @return Updater
+   *   An Updater of the appropriate subclass for the project in $source.
    *
    * @throws UpdaterException
    */
@@ -175,6 +188,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    *        provide their canonical name.
    *
    * @param string $directory
+   *   The project directory.
    *
    * @return string
    *   The name of the project.
@@ -251,7 +265,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    * @return array
    *   An array of configuration parameters for an update or install operation.
    */
-  protected function getInstallArgs($overrides = array()) {
+  protected function getInstallArgs($overrides = array()) { // phpcs:ignore
     $args = array(
       'make_backup' => FALSE,
       'install_dir' => $this->getInstallDirectory(),
@@ -275,7 +289,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    * @throws UpdaterException
    * @throws UpdaterFileTransferException
    */
-  public function update(&$filetransfer, $overrides = array()) {
+  public function update(&$filetransfer, $overrides = array()) { // phpcs:ignore
     try {
       // Establish arguments with possible overrides.
       $args = $this->getInstallArgs($overrides);
@@ -341,7 +355,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    *
    * @throws UpdaterFileTransferException
    */
-  public function install(&$filetransfer, $overrides = array()) {
+  public function install(&$filetransfer, $overrides = array()) { // phpcs:ignore
     try {
       // Establish arguments with possible overrides.
       $args = $this->getInstallArgs($overrides);
@@ -376,7 +390,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    *
    * @throws UpdaterException
    */
-  public function prepareInstallDirectory(&$filetransfer, $directory) {
+  public function prepareInstallDirectory(&$filetransfer, $directory) { // phpcs:ignore
     // Make the parent dir writable if need be and create the dir.
     if (!is_dir($directory)) {
       $parent_dir = dirname($directory);
@@ -401,7 +415,10 @@ abstract class Updater implements BackdropUpdaterInterface {
           }
           catch (FileTransferException $e) {
             $message = t($e->getMessage(), $e->arguments);
-            $throw_message = t('Unable to create %directory due to the following: %reason', array('%directory' => $directory, '%reason' => $message));
+            $throw_message = t('Unable to create %directory due to the following: %reason', array(
+              '%directory' => $directory,
+              '%reason' => $message,
+            ));
             throw new UpdaterException($throw_message);
           }
         }
@@ -421,7 +438,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    * @param bool $recursive
    *   If the chmod should be applied recursively.
    */
-  public function makeWorldReadable(&$filetransfer, $path, $recursive = TRUE) {
+  public function makeWorldReadable(&$filetransfer, $path, $recursive = TRUE) { // phpcs:ignore
     if (!is_executable($path)) {
       // Set it to read + execute.
       $new_perms = substr(sprintf('%o', fileperms($path)), -4, -1) . "5";
