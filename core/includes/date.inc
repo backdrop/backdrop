@@ -626,7 +626,7 @@ function date_timezone_abbr($refresh = FALSE) {
  *
  * @see format_date()
  */
-function date_format_date($date, $type = 'medium', $format = '', $langcode = NULL) { // phpcs:ignore
+function date_format_date($date, $type = 'medium', $format = '', $langcode = NULL) {
   if (empty($date)) {
     return '';
   }
@@ -1582,8 +1582,8 @@ function date_is_all_day($string1, $string2, $granularity = 'second', $increment
       $min_match = $time1 == '00:00:00'
         || ($hour1 == 0 && $min1 == 0 && $sec1 == 0);
       $max_match = $time2 == '00:00:00'
-      // phpcs:ignore
-        || ($hour2 == 23 && in_array($min2, array($max_minutes, 59)) && in_array($sec2, array($max_seconds, 59)))
+        || ($hour2 == 23 && in_array($min2, array($max_minutes, 59))
+          && in_array($sec2, array($max_seconds, 59)))
         || ($hour1 == 0 && $hour2 == 0 && $min1 == 0 && $min2 == 0 && $sec1 == 0 && $sec2 == 0);
       break;
 

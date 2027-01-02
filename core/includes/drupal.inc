@@ -1168,7 +1168,7 @@ function drupal_valid_token($token, $value = '', $skip_anonymous = FALSE) {
  * @see backdrop_page_set_cache()
  */
 function drupal_page_set_cache() {
-  // phpcs:ignore
+  // phpcs:ignore Backdrop.Functions.CoreDeprecatedFunctions.CoreDeprecated
   return backdrop_page_set_cache();
 }
 
