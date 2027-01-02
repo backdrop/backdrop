@@ -306,7 +306,11 @@ function standard_language_list() {
     'af' => array('Afrikaans', 'Afrikaans'),
     'am' => array('Amharic', 'አማርኛ'),
     'ar' => array(
-      'Arabic', /* Left-to-right marker "‭" */ 'العربية', LANGUAGE_RTL),
+      'Arabic',
+      // Left-to-right marker "‭".
+      'العربية',
+      LANGUAGE_RTL,
+    ),
     'ast' => array('Asturian', 'Asturianu'),
     'az' => array('Azerbaijani', 'Azərbaycanca'),
     'be' => array('Belarusian', 'Беларуская'),
@@ -328,7 +332,11 @@ function standard_language_list() {
     'et' => array('Estonian', 'Eesti'),
     'eu' => array('Basque', 'Euskera'),
     'fa' => array(
-      'Persian, Farsi', /* Left-to-right marker "‭" */ 'فارسی', LANGUAGE_RTL),
+      'Persian, Farsi',
+      // Left-to-right marker "‭".
+      'فارسی',
+      LANGUAGE_RTL,
+    ),
     'fi' => array('Finnish', 'Suomi'),
     'fil' => array('Filipino', 'Filipino'),
     'fo' => array('Faeroese', 'Føroyskt'),
@@ -340,7 +348,11 @@ function standard_language_list() {
     'gsw-berne' => array('Swiss German', 'Schwyzerdütsch'),
     'gu' => array('Gujarati', 'ગુજરાતી'),
     'he' => array(
-      'Hebrew', /* Left-to-right marker "‭" */ 'עברית', LANGUAGE_RTL),
+      'Hebrew',
+      // Left-to-right marker "‭".
+      'עברית',
+      LANGUAGE_RTL,
+    ),
     'hi' => array('Hindi', 'हिन्दी'),
     'hr' => array('Croatian', 'Hrvatski'),
     'ht' => array('Haitian Creole', 'Kreyòl ayisyen'),

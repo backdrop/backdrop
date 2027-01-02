@@ -142,7 +142,7 @@ function _backdrop_session_close() {
  *
  * @see https://www.php.net/manual/en/reserved.variables.session.php
  *
- * @param int $sid
+ * @param string $sid
  *   The session ID of the session to retrieve.
  *
  * @return string
@@ -230,13 +230,13 @@ function _backdrop_session_read($sid) {
  *
  * @see https://www.php.net/manual/en/reserved.variables.session.php
  *
- * @param int $sid
+ * @param string $sid
  *   The session ID of the session to write to.
  * @param string $value
  *   Session data to write as a serialized string.
  *
  * @return bool
- *   Always returns TRUE, unless there is an exception.
+ *   TRUE on success, or FALSE if an exception occurred while writing.
  */
 function _backdrop_session_write($sid, $value) {
   global $user, $is_https;
@@ -387,6 +387,7 @@ function backdrop_session_start() {
  * If an anonymous user already have an empty session, destroy it.
  *
  * @return true
+ *   This function always returns TRUE.
  */
 function backdrop_session_commit() {
   global $user, $is_https;
@@ -424,10 +425,12 @@ function backdrop_session_commit() {
 /**
  * Returns whether a session has been started.
  *
- * @param true|null $set
- *   TRUE if the sessions is already started.
+ * @param bool|null $set
+ *   (optional) TRUE to flag the session as started, FALSE to flag it as not
+ *   started. Defaults to NULL, which leaves the flag unchanged.
  *
- * @return true
+ * @return bool
+ *   TRUE if a session has been started and has a session ID, FALSE otherwise.
  */
 function backdrop_session_started($set = NULL) {
   static $session_started = FALSE;
@@ -535,7 +538,7 @@ function _backdrop_session_regenerate_existing() {
  *
  * Cleans up a specific session.
  *
- * @param int $sid
+ * @param string $sid
  *   Session ID.
  *
  * @return true

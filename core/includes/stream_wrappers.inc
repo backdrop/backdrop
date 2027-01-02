@@ -98,8 +98,6 @@ define('STREAM_WRAPPERS_LOCAL_NORMAL', STREAM_WRAPPERS_LOCAL | STREAM_WRAPPERS_N
 interface StreamWrapperInterface {
 
   /**
-   * Stream Open
-   *
    * Support for fopen(), file_get_contents(), file_put_contents() etc.
    *
    * @param string $uri
@@ -108,7 +106,7 @@ interface StreamWrapperInterface {
    *   The file mode ("r", "wb" etc.).
    * @param int $options
    *   A bit mask of STREAM_USE_PATH and STREAM_REPORT_ERRORS.
-   * @param ?string $opened_path
+   * @param string|null $opened_path
    *   A string containing the path actually opened.
    *
    * @return bool
@@ -121,7 +119,8 @@ interface StreamWrapperInterface {
   /**
    * Support for fclose().
    *
-   * @return void
+   * @return bool
+   *   TRUE if stream was successfully closed.
    *
    * @see http://php.net/manual/streamwrapper.stream-close.php
    */
@@ -164,7 +163,8 @@ interface StreamWrapperInterface {
    * @param string $data
    *   The string to be written.
    *
-   * @return int|false the number of bytes written, or FALSE on error.
+   * @return int|false
+   *   The number of bytes written, or FALSE on error.
    *
    * @see http://php.net/manual/streamwrapper.stream-write.php
    */
@@ -225,44 +225,6 @@ interface StreamWrapperInterface {
    * @see http://php.net/manual/streamwrapper.stream-stat.php
    */
   public function stream_stat();
-
-  /**
-   * Sets metadata on the stream.
-   *
-   * @param string $uri
-   *   A string containing the URI to the file to set metadata on.
-   * @param int $option
-   *   One of:
-   *   - STREAM_META_TOUCH: The method was called in response to touch().
-   *   - STREAM_META_OWNER_NAME: The method was called in response to chown()
-   *     with string parameter.
-   *   - STREAM_META_OWNER: The method was called in response to chown().
-   *   - STREAM_META_GROUP_NAME: The method was called in response to chgrp().
-   *   - STREAM_META_GROUP: The method was called in response to chgrp().
-   *   - STREAM_META_ACCESS: The method was called in response to chmod().
-   * @param mixed $value
-   *   If option is:
-   *   - STREAM_META_TOUCH: Array consisting of two arguments of the touch()
-   *     function.
-   *   - STREAM_META_OWNER_NAME or STREAM_META_GROUP_NAME: The name of the owner
-   *     user/group as string.
-   *   - STREAM_META_OWNER or STREAM_META_GROUP: The value of the owner
-   *     user/group as integer.
-   *   - STREAM_META_ACCESS: The argument of the chmod() as integer.
-   *
-   * @return bool
-   *   Returns TRUE on success or FALSE on failure. If $option is not
-   *   implemented, FALSE should be returned.
-   *
-   * WARNING: Do not call this method directly! It will be called internally by
-   * PHP itself when one of the following functions is called on a stream URL:
-   * @see touch()
-   * @see chmod()
-   * @see chown()
-   * @see chgrp()
-   * @link http://php.net/manual/streamwrapper.stream-metadata.php
-   */
-  public function stream_metadata($uri, $option, $value);
 
   /**
    * Support for unlink().
@@ -439,7 +401,7 @@ interface BackdropStreamWrapperInterface extends StreamWrapperInterface {
    * @return string
    *   Returns a string containing the MIME type of the resource.
    */
-  public static function getMimeType($uri, ?array $mapping = NULL);
+  public static function getMimeType($uri, $mapping = NULL);
 
   /**
    * Changes permissions of the resource.
@@ -576,7 +538,7 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
   /**
    * {@inheritdoc}
    */
-  public static function getMimeType($uri, ?array $mapping = NULL) {
+  public static function getMimeType($uri, $mapping = NULL) {
     if (!isset($mapping)) {
       // The default file map, defined in file.mimetypes.inc is quite big.
       // We only load it when necessary.
@@ -710,8 +672,8 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
    * {@inheritdoc}
    */
   public function stream_seek($offset, $whence) {
-    // fseek returns 0 on success and -1 on a failure.
-    // stream_seek   1 on success and  0 on a failure.
+    // The fseek() function returns 0 on success and -1 on failure, while
+    // stream_seek() must return TRUE on success and FALSE on failure.
     return !fseek($this->handle, $offset, $whence);
   }
 
@@ -744,7 +706,42 @@ abstract class BackdropLocalStreamWrapper implements BackdropStreamWrapperInterf
   }
 
   /**
-   * {@inheritdoc}
+   * Sets metadata on the stream.
+   *
+   * WARNING: Do not call this method directly! It will be called internally by
+   * PHP itself when touch(), chmod(), chown() or chgrp() is called on a stream
+   * URL.
+   *
+   * @param string $uri
+   *   A string containing the URI to the file to set metadata on.
+   * @param int $option
+   *   One of:
+   *   - STREAM_META_TOUCH: The method was called in response to touch().
+   *   - STREAM_META_OWNER_NAME: The method was called in response to chown()
+   *     with string parameter.
+   *   - STREAM_META_OWNER: The method was called in response to chown().
+   *   - STREAM_META_GROUP_NAME: The method was called in response to chgrp().
+   *   - STREAM_META_GROUP: The method was called in response to chgrp().
+   *   - STREAM_META_ACCESS: The method was called in response to chmod().
+   * @param mixed $value
+   *   If option is:
+   *   - STREAM_META_TOUCH: Array consisting of two arguments of the touch()
+   *     function.
+   *   - STREAM_META_OWNER_NAME or STREAM_META_GROUP_NAME: The name of the owner
+   *     user/group as string.
+   *   - STREAM_META_OWNER or STREAM_META_GROUP: The value of the owner
+   *     user/group as integer.
+   *   - STREAM_META_ACCESS: The argument of the chmod() as integer.
+   *
+   * @return bool
+   *   Returns TRUE on success or FALSE on failure. If $option is not
+   *   implemented, FALSE should be returned.
+   *
+   * @see touch()
+   * @see chmod()
+   * @see chown()
+   * @see chgrp()
+   * @see http://php.net/manual/streamwrapper.stream-metadata.php
    */
   public function stream_metadata($uri, $option, $value) {
     $target = $this->getLocalPath($uri);
@@ -993,9 +990,10 @@ class BackdropPublicStreamWrapper extends BackdropLocalStreamWrapper {
   }
 
   /**
-   * Overrides getExternalUrl().
+   * Returns the web accessible URL for a public file.
    *
-   * Return the HTML URI of a public file.
+   * @return string
+   *   The absolute URL of the file within the public files directory.
    */
   public function getExternalUrl() {
     $path = str_replace('\\', '/', $this->getTarget());
@@ -1035,9 +1033,10 @@ class BackdropPrivateStreamWrapper extends BackdropLocalStreamWrapper {
   }
 
   /**
-   * {@inheritdoc}
+   * Returns the web accessible URL for a private file.
    *
-   * Return the HTML URI of a private file.
+   * @return string
+   *   The absolute URL of the file, served through the system/files path.
    */
   public function getExternalUrl() {
     $path = str_replace('\\', '/', $this->getTarget());
