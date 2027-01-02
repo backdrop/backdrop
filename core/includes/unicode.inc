@@ -45,7 +45,7 @@ define('UNICODE_MULTIBYTE', 1);
  * @see http://unicode.org/glossary
  */
 // cspell:disable
-// phpcs:disable
+// phpcs:disable Generic.Strings.UnnecessaryStringConcat.Found
 define('PREG_CLASS_UNICODE_WORD_BOUNDARY',
   '\x{0}-\x{2F}\x{3A}-\x{40}\x{5B}-\x{60}\x{7B}-\x{A9}\x{AB}-\x{B1}\x{B4}' .
   '\x{B6}-\x{B8}\x{BB}\x{BF}\x{D7}\x{F7}\x{2C2}-\x{2C5}\x{2D2}-\x{2DF}' .
@@ -82,8 +82,8 @@ define('PREG_CLASS_UNICODE_WORD_BOUNDARY',
   '\x{E000}-\x{F8FF}\x{FB29}\x{FD3E}-\x{FD3F}\x{FDFC}-\x{FDFD}' .
   '\x{FE10}-\x{FE19}\x{FE30}-\x{FE6B}\x{FEFF}-\x{FF0F}\x{FF1A}-\x{FF20}' .
   '\x{FF3B}-\x{FF40}\x{FF5B}-\x{FF65}\x{FFE0}-\x{FFFD}');
-  // cspell:enable
-  // phpcs:enable
+// cspell:enable
+// phpcs:enable
 
 /**
  * Wrapper around _unicode_check().
@@ -141,7 +141,7 @@ function _unicode_check() {
  * Returns Unicode library status and errors.
  *
  * @return array
- *   Unicode library status and errors.
+ *   An array of requirements, in the format used by hook_requirements().
  */
 function unicode_requirements() {
   // Ensure translations don't break during installation.
@@ -188,8 +188,9 @@ function unicode_requirements() {
  * @param string $data
  *   The XML data which will be parsed later.
  *
- * @return object|false
- *   An XML parser object or FALSE on error.
+ * @return XMLParser|resource|false
+ *   An XML parser (an XMLParser object on PHP 8 and later, a resource on
+ *   earlier versions), or FALSE on error.
  *
  * @ingroup php_wrappers
  */
@@ -402,7 +403,8 @@ function truncate_utf8($string, $max_length, $wordsafe = FALSE, $add_ellipsis = 
  */
 function mime_header_encode($string) {
   if (preg_match('/[^\x20-\x7E]/', $string)) {
-    $chunk_size = 47; // floor((75 - strlen("=?UTF-8?B??=")) * 0.75);.
+    // Equals floor((75 - strlen("=?UTF-8?B??=")) * 0.75).
+    $chunk_size = 47;
     $len = strlen($string);
     $output = '';
     while ($len > 0) {

@@ -23,6 +23,7 @@ interface BackdropUpdaterInterface {
    * Checks if the project is installed.
    *
    * @return bool
+   *   TRUE if the project is installed, FALSE otherwise.
    */
   public function isInstalled();
 
@@ -31,10 +32,15 @@ interface BackdropUpdaterInterface {
    *
    * @param string $directory
    *   A directory containing a project.
+   *
+   * @return string
+   *   The system name of the project.
    */
   public static function getProjectName($directory);
 
   /**
+   * Returns the path to the default install location.
+   *
    * @return string
    *   An absolute path to the default install location.
    */
@@ -83,7 +89,10 @@ abstract class Updater implements BackdropUpdaterInterface {
   protected $title;
 
   /**
-   * {@inheritdoc}
+   * Constructs an Updater object.
+   *
+   * @param string $source
+   *   The directory containing the project to install or update.
    */
   public function __construct($source) {
     $this->source = $source;
@@ -101,6 +110,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    *   Directory of a Backdrop project.
    *
    * @return Updater
+   *   An Updater of the appropriate subclass for the project in $source.
    *
    * @throws UpdaterException
    */
@@ -255,7 +265,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    * @return array
    *   An array of configuration parameters for an update or install operation.
    */
-  protected function getInstallArgs(array $overrides = array()) {
+  protected function getInstallArgs($overrides = array()) { // phpcs:ignore
     $args = array(
       'make_backup' => FALSE,
       'install_dir' => $this->getInstallDirectory(),
@@ -279,7 +289,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    * @throws UpdaterException
    * @throws UpdaterFileTransferException
    */
-  public function update(FileTransfer &$filetransfer, array $overrides = array()) {
+  public function update(&$filetransfer, $overrides = array()) { // phpcs:ignore
     try {
       // Establish arguments with possible overrides.
       $args = $this->getInstallArgs($overrides);
@@ -345,7 +355,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    *
    * @throws UpdaterFileTransferException
    */
-  public function install(FileTransfer &$filetransfer, array $overrides = array()) {
+  public function install(&$filetransfer, $overrides = array()) { // phpcs:ignore
     try {
       // Establish arguments with possible overrides.
       $args = $this->getInstallArgs($overrides);
@@ -380,7 +390,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    *
    * @throws UpdaterException
    */
-  public function prepareInstallDirectory(FileTransfer &$filetransfer, $directory) {
+  public function prepareInstallDirectory(&$filetransfer, $directory) { // phpcs:ignore
     // Make the parent dir writable if need be and create the dir.
     if (!is_dir($directory)) {
       $parent_dir = dirname($directory);
@@ -428,7 +438,7 @@ abstract class Updater implements BackdropUpdaterInterface {
    * @param bool $recursive
    *   If the chmod should be applied recursively.
    */
-  public function makeWorldReadable(FileTransfer &$filetransfer, $path, $recursive = TRUE) {
+  public function makeWorldReadable(&$filetransfer, $path, $recursive = TRUE) { // phpcs:ignore
     if (!is_executable($path)) {
       // Set it to read + execute.
       $new_perms = substr(sprintf('%o', fileperms($path)), -4, -1) . "5";

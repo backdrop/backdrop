@@ -42,9 +42,11 @@ function update_fix_compatibility() {
  * @param string $name
  *   Name of the module or theme.
  * @param string $type
- *   Project type.
+ *   (optional) Either 'module' or 'theme'. Defaults to 'module'.
  *
  * @return bool
+ *   TRUE if the module or theme is missing, is not compatible with this
+ *   version of Backdrop, or requires a newer version of PHP; FALSE otherwise.
  */
 function update_check_incompatibility($name, $type = 'module') {
   static $themes, $modules;
@@ -440,7 +442,7 @@ function update_fix_requirements() {
  * Helper function to install a new module in Backdrop 1.x via hook_update_N().
  *
  * @param array $modules
- *   List of modules.
+ *   The names of the modules to enable.
  */
 function update_module_enable(array $modules) {
   foreach ($modules as $module) {
@@ -480,8 +482,10 @@ function update_module_enable(array $modules) {
  *   The name of the variable.
  * @param mixed $default
  *   The default value of the variable.
+ *
  * @return mixed
- *   The value of the variable in the database unserialized, or NULL if not set.
+ *   The value of the variable in the database unserialized, or $default if not
+ *   set.
  */
 function update_variable_get($name, $default = NULL) {
   $result = db_query('SELECT value FROM {variable} WHERE name = :name', array(':name' => $name))->fetchField();
@@ -645,7 +649,7 @@ class BackdropUpdateException extends Exception { }
  *   URL of the batch processing page (should only be used for separate
  *   scripts like update.php).
  * @param array $batch
- *   Optional parameters to pass into the batch API.
+ *   (optional) Parameters to pass into the batch API.
  * @param string $redirect_callback
  *   (optional) Specify a function to be called to redirect to the progressive
  *   processing page.
@@ -809,9 +813,12 @@ function update_get_update_list() {
           // The description for an update comes from its Doxygen.
           $func = new ReflectionFunction($module . '_update_' . $update);
           // The order of the items in the replace array is important.
-          $description = preg_replace(array(
-            '#^\s*\/\*\*\s*#m', '#^\s*\*\/\s*$#m', '#^\s*\*\s*#m',
-          ), '', $func->getDocComment());
+          $patterns = array(
+            '#^\s*\/\*\*\s*#m',
+            '#^\s*\*\/\s*$#m',
+            '#^\s*\*\s*#m',
+          );
+          $description = preg_replace($patterns, '', $func->getDocComment());
           $ret[$module]['pending'][$update] = $update . ' - ' . trim($description);
           if (!isset($ret[$module]['start'])) {
             $ret[$module]['start'] = $update;
@@ -1080,6 +1087,7 @@ function update_already_performed($module, $number) {
  * Check if backups are enabled during the update.php process.
  *
  * @return bool
+ *   TRUE if backups can be made during the update, FALSE otherwise.
  */
 function update_backup_enabled() {
   // Backups are disabled when upgrading from Drupal 7, and if the
