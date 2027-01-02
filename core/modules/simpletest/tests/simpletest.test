@@ -394,6 +394,7 @@ class SimpleTestBrowserTestCase extends BackdropWebTestCase {
    * Tests XPath escaping.
    */
   function testXPathEscaping() {
+    // cspell:ignore O'Malley Malley
     $test_page = <<< EOF
 <html>
 <body>
