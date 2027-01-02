@@ -40,8 +40,10 @@ class PagerDefault extends SelectQueryExtender {
   protected $customCountQuery = FALSE;
 
   /**
+   * Constructs a PagerDefault extender.
+   *
    * @param SelectQueryInterface $query
-   *   The select query class.
+   *   The select query to extend.
    * @param DatabaseConnection $connection
    *   The database connection.
    */
@@ -54,10 +56,10 @@ class PagerDefault extends SelectQueryExtender {
   }
 
   /**
-   * {@inheritdoc}
+   * Executes the query, after adding pager-based range instructions to it.
    *
-   * Before we run the query, we need to add pager-based range() instructions
-   * to it.
+   * @return DatabaseStatementInterface|null
+   *   The query result, or NULL if the query should not be executed.
    */
   public function execute() {
 

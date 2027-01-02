@@ -154,9 +154,11 @@ function pager_get_query_parameters() {
  *   - quantity: The number of pages in the list.
  *   - fragment: An optional string for URL anchor.
  *
- * @since 1.35.1 Added fragment property.
- *
  * @return string
+ *   The HTML for the pager, or an empty string if there is no pager or only
+ *   one page.
+ *
+ * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
  */
@@ -331,9 +333,11 @@ function theme_pager(array $variables) {
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
  *
- * @since 1.35.1 Added fragment property.
- *
  * @return string
+ *   The HTML for the link to the first page, or an empty string if already on
+ *   the first page.
+ *
+ * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
  */
@@ -372,9 +376,11 @@ function theme_pager_first(array $variables) {
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
  *
- * @since 1.35.1 Added fragment property.
- *
  * @return string
+ *   The HTML for the link to the previous page, or an empty string if already
+ *   on the first page.
+ *
+ * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
  */
@@ -428,9 +434,11 @@ function theme_pager_previous(array $variables) {
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
  *
- * @since 1.35.1 Added fragment property.
- *
  * @return string
+ *   The HTML for the link to the next page, or an empty string if already on
+ *   the last page.
+ *
+ * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
  */
@@ -482,9 +490,11 @@ function theme_pager_next(array $variables) {
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
  *
- * @since 1.35.1 Added fragment property.
- *
  * @return string
+ *   The HTML for the link to the last page, or an empty string if already on
+ *   the last page.
+ *
+ * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
  */
@@ -529,9 +539,10 @@ function theme_pager_last(array $variables) {
  *     pager link.
  *   - fragment: An optional string for URL anchor.
  *
- * @since 1.35.1 Added fragment property.
- *
  * @return string
+ *   The HTML for the pager link.
+ *
+ * @since 1.35.1 Added fragment property.
  *
  * @see theme_pager()
  *
@@ -602,15 +613,17 @@ function theme_pager_link(array $variables) {
  * Fills in $new_array[0 .. $element - 1] = 0
  *
  * @param int $value
- *   The value to copy.
+ *   The page number to set for the pager element.
  * @param int $element
- *   The array element key to be copied.
- * @param array $old_array
- *   The old array.
+ *   The pager element, used as the array key for $value.
+ * @param array|null $old_array
+ *   The current page numbers, keyed by pager element. May be NULL if no pager
+ *   has been initialized.
  *
  * @return array
+ *   The new array of page numbers, keyed by pager element.
  */
-function pager_load_array($value, $element, array $old_array) {
+function pager_load_array($value, $element, $old_array) {
   $new_array = $old_array;
   // Look for empty elements.
   for ($i = 0; $i < $element; $i++) {

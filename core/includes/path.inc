@@ -21,6 +21,8 @@ function backdrop_path_initialize() {
 }
 
 /**
+ * Looks up the alias for a system path, or the system path for an alias.
+ *
  * Given an alias, return its Backdrop system URL if one exists. Given a
  * Backdrop system URL return one of its aliases if such a one exists.
  * Otherwise, return FALSE.
@@ -207,8 +209,8 @@ function backdrop_cache_system_paths() {
  * If no path is provided, the function will return the alias of the current
  * page.
  *
- * @param string $path
- *   An internal Backdrop path.
+ * @param string|null $path
+ *   An internal Backdrop path. Defaults to the current path.
  * @param string|null $langcode
  *   An optional language code to look up the path in.
  *

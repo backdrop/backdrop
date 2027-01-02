@@ -50,7 +50,7 @@ function _password_itoa64() {
  *   The number of characters (bytes) to encode.
  *
  * @return string
- *   Encoded string
+ *   Encoded string.
  */
 function _password_base64_encode($input, $count) {
   $output = '';
@@ -144,7 +144,7 @@ function _password_enforce_log2_boundaries($count_log2) {
  *   An existing hash or the output of _password_generate_salt(). Must be
  *   at least 12 characters (the settings and salt).
  *
- * @return string
+ * @return string|false
  *   A string containing the hashed password (and salt) or FALSE on failure.
  *   The return string will be truncated at BACKDROP_HASH_LENGTH characters max.
  */
@@ -193,7 +193,9 @@ function _password_crypt($algo, $password, $setting) {
  * @param string $setting
  *   An existing hash or the output of _password_generate_salt().
  *
- * @return string
+ * @return int|false
+ *   The base-2 logarithm of the iteration count, or FALSE if the setting
+ *   string is invalid.
  */
 function _password_get_count_log2($setting) {
   $itoa64 = _password_itoa64();
@@ -209,7 +211,7 @@ function _password_get_count_log2($setting) {
  *   Optional integer to specify the iteration count. Generally used only during
  *   mass operations where a value less than the default is needed for speed.
  *
- * @return string
+ * @return string|false
  *   A string containing the hashed password (and a salt), or FALSE on failure.
  */
 function user_hash_password($password, $count_log2 = 0) {
