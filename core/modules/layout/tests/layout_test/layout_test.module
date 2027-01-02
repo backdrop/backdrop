@@ -92,7 +92,7 @@ function layout_test_block_view($delta = '', $settings = array(), $contexts = ar
         'count' => 0,
       );
       $block['subject'] = 'Foo subject';
-      $block['content'] = format_string('The setting of count is @setting.', array('@setting' => $settings['count']));
+      $block['content'] = '<div id="' . backdrop_html_id('layout-test-foo') . '">' . format_string('The setting of count is @setting.', array('@setting' => $settings['count'])) . '</div>';
       break;
 
     case 'bar':

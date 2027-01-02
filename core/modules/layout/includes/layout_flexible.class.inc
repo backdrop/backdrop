@@ -43,6 +43,7 @@ class LayoutFlexibleTemplate {
    * - contains: The layout structure of the row.
    * - element: The type of element, such as "header", "div", etc.
    * - classes: Additional classes to be added to the row.
+   * - id: (optional) A custom HTML ID for the row, used for linking to it.
    * - container: The type of container such as "container" or "container-flex".
    * - region_names: An array of region names within this row.
    *
