@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+8900 to U+89FF.
+ *
+ * Covers part of the CJK Unified Ideographs block. Chinese characters (also
+ * used as Japanese kanji and Korean hanja) are transliterated to Mandarin
+ * pinyin without tone marks (for example, "褀" becomes "ji").
  */
 
 $base = array(

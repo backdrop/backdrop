@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+4300 to U+43FF.
+ *
+ * Covers part of the CJK Unified Ideographs Extension A block. Chinese
+ * characters are transliterated to Mandarin pinyin without tone marks (for
+ * example, "䌀" becomes "ke").
  */
 
 $base = array(

@@ -1,6 +1,12 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+FB00 to U+FBFF.
+ *
+ * Covers the Alphabetic Presentation Forms block and the start of the Arabic
+ * Presentation Forms-A block. Latin ligatures are spelled out (for example, "ﬁ"
+ * becomes "fi"), and Hebrew and Arabic presentation forms are transliterated
+ * like their base letters.
  */
 
 $base = array(

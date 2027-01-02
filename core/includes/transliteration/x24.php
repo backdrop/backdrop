@@ -1,6 +1,12 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+2400 to U+24FF.
+ *
+ * Covers the Control Pictures, Optical Character Recognition and Enclosed
+ * Alphanumerics blocks. Parenthesized and full stop numbers and letters are
+ * spelled out (for example, "⑴" becomes "(1)"). Other characters, including
+ * circled numbers and letters, are removed.
  */
 
 $base = array(

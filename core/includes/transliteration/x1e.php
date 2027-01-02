@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1E00 to U+1EFF.
+ *
+ * Covers the Latin Extended Additional block. Latin letters with additional
+ * diacritics, such as those used in Vietnamese, are transliterated to the
+ * unaccented ASCII letter (for example, "Ạ" becomes "A").
  */
 
 $base = array(

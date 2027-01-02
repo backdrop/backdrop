@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1000 to U+10FF.
+ *
+ * Covers the Myanmar and Georgian blocks. Letters are transliterated to Latin
+ * letters.
  */
 
 $base = array(

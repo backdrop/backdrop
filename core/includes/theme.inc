@@ -474,7 +474,7 @@ class ThemeRegistry extends BackdropCacheArray {
    *   An array with the keys of the full theme registry, but the values
    *   initialized to NULL.
    */
-  protected function initializeRegistry() {
+  public function initializeRegistry() {
     $this->completeRegistry = theme_get_registry();
 
     return array_fill_keys(array_keys($this->completeRegistry), NULL);
@@ -1508,7 +1508,7 @@ function backdrop_find_theme_templates(array $cache, $extension, $path) {
  *
  * @param string $setting_name
  *   The name of the setting to be retrieved.
- * @param string $theme
+ * @param string|null $theme
  *   The name of a given theme; defaults to the current theme.
  *
  * @return mixed
@@ -2677,12 +2677,13 @@ function theme_more_help_link(array $variables) {
  */
 function theme_feed_icon(array $variables) {
   $text = t('Subscribe to !feed-title', array('!feed-title' => $variables['title']));
-  if ($image = theme('image', array(
+  $image = theme('image', array(
     'path' => 'core/misc/feed.png',
     'width' => 16,
     'height' => 16,
     'alt' => $text,
-  ))) {
+  ));
+  if ($image) {
     return l($image, $variables['url'], array(
       'html' => TRUE,
       'attributes' => array(
@@ -2974,7 +2975,8 @@ function template_preprocess_page(array &$variables) {
     $variables['classes'][] = 'logged-in';
   }
 
-  // Add a class that provides the layout machine name if layout module is enabled.
+  // Add a class that provides the layout machine name if layout module is
+  // enabled.
   if (module_exists('layout')) {
     $layout = layout_get_layout_by_path();
     $variables['classes'][] = backdrop_html_class('layout-name--' . $layout->name);

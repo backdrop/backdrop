@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+2300 to U+23FF.
+ *
+ * Covers the Miscellaneous Technical block. Only the angle brackets U+2329 and
+ * U+232A are transliterated, to "<" and ">". Other characters in this range
+ * have no transliteration.
  */
 
 $base = array(

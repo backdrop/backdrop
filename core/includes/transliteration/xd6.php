@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+D600 to U+D6FF.
+ *
+ * Covers part of the Hangul Syllables block. Korean syllables are
+ * transliterated jamo by jamo, as in the Revised Romanization of Korean but
+ * without its sound change rules (for example, "혀" becomes "hyeo").
  */
 
 $base = array(

@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+A300 to U+A3FF.
+ *
+ * Covers part of the Yi Syllables block. Syllables are transliterated to Yi
+ * pinyin, in which a final "t", "x" or "p" marks the tone (for example, "ꌀ"
+ * becomes "nzup").
  */
 
 $base = array(

@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+2800 to U+28FF.
+ *
+ * Covers the Braille Patterns block. Braille cells are transliterated to the
+ * characters they represent in Braille ASCII (for example, "⠁" becomes "a").
  */
 
 $base = array(

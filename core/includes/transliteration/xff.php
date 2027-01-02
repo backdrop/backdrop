@@ -1,6 +1,12 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+FF00 to U+FFFF.
+ *
+ * Covers the Halfwidth and Fullwidth Forms and Specials blocks. Fullwidth ASCII
+ * characters become plain ASCII (for example, "！" becomes "!"), halfwidth
+ * katakana and Hangul are transliterated like their full-size forms, and
+ * interlinear annotation characters become "{", "|" and "}".
  */
 
 $base = array(

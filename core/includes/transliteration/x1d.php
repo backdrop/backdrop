@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1D00 to U+1DFF.
+ *
+ * Covers the Phonetic Extensions and Phonetic Extensions Supplement blocks.
+ * Phonetic letters are transliterated to the closest ASCII letter.
  */
 
 $base = array(

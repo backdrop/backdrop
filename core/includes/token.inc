@@ -686,7 +686,7 @@ function _token_build_tree($token_type, array $options, $parent_restricted = FAL
  * );
  * @endcode
  *
- * @param array &$element
+ * @param array $element
  *   The form element being validated.
  * @param array $form_state
  *   The current form state.
@@ -746,7 +746,11 @@ function token_clean_token_name($name) {
 
   if (!isset($names[$name])) {
     $cleaned_name = strtr($name, array(
-      ' ' => '-', '_' => '-', '/' => '-', '[' => '-', ']' => '',
+      ' ' => '-',
+      '_' => '-',
+      '/' => '-',
+      '[' => '-',
+      ']' => '',
     ));
     $cleaned_name = preg_replace('/[^\w\-]/i', '', $cleaned_name);
     $cleaned_name = trim($cleaned_name, '-');

@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+0F00 to U+0FFF.
+ *
+ * Covers the Tibetan block. Letters are transliterated to Latin letters,
+ * similar to the Wylie transliteration, and some marks are removed.
  */
 
 $base = array(

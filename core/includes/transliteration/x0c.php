@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+0C00 to U+0CFF.
+ *
+ * Covers the Telugu and Kannada blocks. Letters are transliterated to Latin
+ * letters in the style of ISO 15919, without diacritics (for example, "క"
+ * becomes "ka").
  */
 
 $base = array(

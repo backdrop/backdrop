@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1200 to U+12FF.
+ *
+ * Covers most of the Ethiopic block. Ethiopic syllables are transliterated to
+ * Latin syllables (for example, "ሀ" becomes "ha").
  */
 
 $base = array(

@@ -1,6 +1,9 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1800 to U+18FF.
+ *
+ * Covers the Mongolian block. Letters are transliterated to Latin letters.
  */
 
 $base = array(

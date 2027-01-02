@@ -1,6 +1,12 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+0000 to U+00FF.
+ *
+ * Covers the Latin-1 Supplement block. Accented letters lose their diacritics
+ * and ligatures are spelled out (for example, "é" becomes "e" and "Æ" becomes
+ * "AE"). C1 control characters are removed. Plain ASCII (U+0000 to U+007F)
+ * needs no transliteration and is left out.
  */
 
 $base = array(

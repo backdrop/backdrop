@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+0200 to U+02FF.
+ *
+ * Covers the end of the Latin Extended-B block, and the IPA Extensions and
+ * Spacing Modifier Letters blocks. Letters are transliterated to the closest
+ * ASCII letter.
  */
 
 $base = array(

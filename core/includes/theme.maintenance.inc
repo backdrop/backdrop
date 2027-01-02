@@ -59,6 +59,7 @@ function _backdrop_maintenance_theme() {
       }
     }
     catch (ConfigException $e) {
+      // Config is not yet available, so fall back to the default below.
     }
   }
 
@@ -120,8 +121,8 @@ function _backdrop_maintenance_theme() {
  * @param string|null $theme_engine
  *   The name of the theme engine.
  *
- * @return array|ThemeRegistry
- *   The theme registry array, or an instance of the ThemeRegistry class.
+ * @return array
+ *   The theme registry array.
  */
 function _theme_load_offline_registry($theme, $base_theme = NULL, $theme_engine = NULL) {
   return _theme_build_registry($theme, $base_theme, $theme_engine);

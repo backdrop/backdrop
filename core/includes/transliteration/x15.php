@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1500 to U+15FF.
+ *
+ * Covers part of the Unified Canadian Aboriginal Syllabics block. Syllables are
+ * transliterated to Latin syllables.
  */
 
 $base = array(

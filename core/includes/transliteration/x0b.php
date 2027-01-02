@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+0B00 to U+0BFF.
+ *
+ * Covers the Oriya and Tamil blocks. Letters are transliterated to Latin
+ * letters in the style of ISO 15919, without diacritics (for example, "க"
+ * becomes "ka").
  */
 
 $base = array(

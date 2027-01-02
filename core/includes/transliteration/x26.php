@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+2600 to U+26FF.
+ *
+ * Covers the Miscellaneous Symbols block. These symbols have no ASCII
+ * equivalent and are removed.
  */
 
 $base = array(

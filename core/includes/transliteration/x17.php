@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1700 to U+17FF.
+ *
+ * Covers the Khmer block. Letters are transliterated to Latin letters (for
+ * example, "ខ" becomes "kh").
  */
 
 $base = array(

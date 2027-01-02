@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1F00 to U+1FFF.
+ *
+ * Covers the Greek Extended block. Polytonic Greek letters are transliterated
+ * to Latin letters, with accents and breathing marks removed (for example, "ἀ"
+ * becomes "a").
  */
 
 $base = array(

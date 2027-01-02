@@ -1,6 +1,10 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1300 to U+13FF.
+ *
+ * Covers the end of the Ethiopic block and the Cherokee block. Syllables are
+ * transliterated to Latin syllables (for example, "Ꭶ" becomes "ga").
  */
 
 $base = array(

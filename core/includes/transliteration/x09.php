@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+0900 to U+09FF.
+ *
+ * Covers the Devanagari and Bengali blocks. Letters are transliterated to Latin
+ * letters in the style of ISO 15919, without diacritics (for example, "क"
+ * becomes "ka").
  */
 
 $base = array(

@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+2A00 to U+2AFF.
+ *
+ * Covers the Supplemental Mathematical Operators block. Only U+2A74 to U+2A76
+ * are transliterated, to "::=", "==" and "===". Other characters in this range
+ * have no transliteration.
  */
 
 $base = array(

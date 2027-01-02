@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1100 to U+11FF.
+ *
+ * Covers the Hangul Jamo block. Korean letters (jamo) are transliterated to
+ * Latin letters, as in the Revised Romanization of Korean (for example, "ᄀ"
+ * becomes "g").
  */
 
 $base = array(

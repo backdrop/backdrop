@@ -1,6 +1,11 @@
 <?php
 /**
  * @file
+ * Transliteration data for Unicode characters U+1600 to U+16FF.
+ *
+ * Covers the end of the Unified Canadian Aboriginal Syllabics block, and the
+ * Ogham and Runic blocks. Syllables, Ogham letters and runes are transliterated
+ * to Latin letters (for example, "ᚦ" becomes "th").
  */
 
 $base = array(
