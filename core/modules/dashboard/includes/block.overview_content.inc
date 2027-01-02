@@ -74,7 +74,7 @@ class DashboardOverviewContentBlock extends Block {
       // Compare against node type option on block settings.
       if (in_array($machine, $settings['types']) || empty($settings['types'])) {
         $type_count = db_query("SELECT count(*) FROM {node} WHERE type = :type and status = 1", array(':type' => $machine))->fetchField();
-        $content_data[$machine] = format_plural($type_count, '1 @type item', '@count @type items', array('@type' => t($node_type->name)));
+        $content_data[$machine] = format_plural($type_count, '1 @type item', '@count @type items', array('@type' => node_type_get_name($machine)));
 
         // Check if Comment module is enabled.
         if ($comment_enabled) {
@@ -127,7 +127,7 @@ class DashboardOverviewContentBlock extends Block {
     $node_types = node_type_get_types();
     $options = array();
     foreach ($node_types as $machine_name => $node_type) {
-      $options[$machine_name] = check_plain(t($node_type->name));
+      $options[$machine_name] = check_plain(node_type_get_name($machine_name));
     }
 
     $form['types'] = array(

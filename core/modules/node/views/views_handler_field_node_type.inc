@@ -36,7 +36,7 @@ class views_handler_field_node_type extends views_handler_field_node {
     */
   function render_name($data, $values) {
     if ($this->options['machine_name'] != 1 && $data !== NULL && $data !== '') {
-      return t($this->sanitize_value(node_type_get_name($data)));
+      return $this->sanitize_value(node_type_get_name($data));
     }
     return $this->sanitize_value($data);
   }

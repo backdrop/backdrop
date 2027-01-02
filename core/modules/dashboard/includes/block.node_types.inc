@@ -89,7 +89,7 @@ class DashboardContentTypesBlock extends Block {
           );
           $rows[] = array(
             'data' => array(
-              check_plain(t($node_type->name)),
+              check_plain(node_type_get_name($machine)),
               backdrop_render($operations),
             ),
           );
@@ -132,7 +132,7 @@ class DashboardContentTypesBlock extends Block {
     $type_defaults = array();
 
     foreach ($node_types as $machine => $node_type) {
-      $type_options[$machine] = check_plain(t($node_type->name));
+      $type_options[$machine] = check_plain(node_type_get_name($machine));
       if (empty($this->settings['types']) || in_array($machine, $this->settings['types'])) {
         $type_defaults[] = $machine;
       }

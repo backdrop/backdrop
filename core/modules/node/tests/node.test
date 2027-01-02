@@ -2260,6 +2260,141 @@ class NodeTypeTestCase extends BackdropWebTestCase {
 }
 
 /**
+ * Tests translation of user-facing node type strings.
+ */
+class NodeTypeTranslationTestCase extends BackdropWebTestCase {
+  /**
+   * The node type used for testing.
+   *
+   * @var stdClass
+   */
+  protected $type;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp() {
+    parent::setUp('locale', 'language');
+
+    $admin_user = $this->backdropCreateUser(array(
+      'administer languages',
+      'access administration pages',
+    ));
+    $this->backdropLogin($admin_user);
+
+    // Add French and enable URL language detection.
+    $edit = array('predefined_langcode' => 'fr');
+    $this->backdropPost('admin/config/regional/language/add', $edit, t('Add language'));
+    $edit = array('language[locale-url][enabled]' => 1);
+    $this->backdropPost('admin/config/regional/language/detection', $edit, t('Save settings'));
+    $this->backdropLogout();
+
+    $this->type = (object) array(
+      'type' => 'translated_type',
+      'name' => 'Translated type',
+      'base' => 'node_content',
+      'description' => 'English type description.',
+      'help' => 'English type help text.',
+      'title_label' => 'English title label',
+      'is_new' => TRUE,
+    );
+    node_type_save($this->type);
+    node_type_cache_reset();
+    menu_rebuild();
+    $this->checkPermissions(array(), TRUE);
+  }
+
+  /**
+   * Adds a translation for a string in a given context.
+   */
+  protected function addTranslation($source, $context, $translation, $langcode = 'fr') {
+    // Calling locale() adds the source string if it does not yet exist.
+    locale($source, $context, $langcode);
+    $lid = db_query("SELECT lid FROM {locales_source} WHERE source = :source AND context = :context", array(
+      ':source' => $source,
+      ':context' => $context,
+    ))->fetchField();
+    db_merge('locales_target')
+      ->key(array('lid' => $lid, 'language' => $langcode, 'plural' => 0))
+      ->fields(array('translation' => $translation))
+      ->execute();
+    cache()->deletePrefix('locale:');
+    cache()->deletePrefix('node_types:');
+    backdrop_static_reset('locale');
+  }
+
+  /**
+   * Tests that node type strings are marked translatable and translated.
+   */
+  public function testNodeTypeTranslation() {
+    $expected = array('name', 'description', 'help', 'title_label');
+    $translatables = config_get('node.type.translated_type', '_config_translatables');
+    $this->assertEqual($translatables, $expected, 'Node type strings are marked as translatable when saved.');
+    $translatables = config_get('node.type.page', '_config_translatables');
+    $this->assertEqual($translatables, $expected, 'Default node types in the install profile are marked as translatable.');
+
+    $prefix = 'config:node.type.translated_type:';
+    $this->addTranslation('Translated type', $prefix . 'name', 'French type name');
+    $this->addTranslation('English type description.', $prefix . 'description', 'French type description.');
+    $this->addTranslation('English type help text.', $prefix . 'help', 'French type help text.');
+    $this->addTranslation('English title label', $prefix . 'title_label', 'French title label');
+
+    $this->assertEqual(node_type_get_translated('translated_type', 'description', 'fr'), 'French type description.', 'Node type strings can be translated to a given language.');
+    $this->assertEqual(node_type_get_translated('translated_type', 'description', 'en'), 'English type description.', 'Node type strings are not translated in English.');
+
+    // Allow creating more than one type, so node/add does not redirect.
+    $web_user = $this->backdropCreateUser(array(
+      'create translated_type content',
+      'create page content',
+    ));
+    $this->backdropLogin($web_user);
+
+    // The content type listing shows the translated name and description.
+    $this->backdropGet('fr/node/add');
+    $this->assertText('French type name', 'The translated name is shown on the add content page.');
+    $this->assertText('French type description.', 'The translated description is shown on the add content page.');
+
+    // The node form shows the translated name, help and title label.
+    $this->backdropGet('fr/node/add/translated-type');
+    $this->assertTitle('Create French type name | Backdrop CMS', 'The translated name is used in the page title.');
+    $this->assertText('French type help text.', 'The translated help text is shown on the node form.');
+    $this->assertText('French title label', 'The translated title label is shown on the node form.');
+    $this->assertNoText('English type help text.', 'The untranslated help text is not shown.');
+
+    // The English versions are unchanged.
+    $this->backdropGet('node/add/translated-type');
+    $this->assertTitle('Create Translated type | Backdrop CMS', 'The untranslated name is used in the English page title.');
+    $this->assertText('English type help text.', 'The untranslated help text is shown in English.');
+    $this->assertText('English title label', 'The untranslated title label is shown in English.');
+
+    // Tokens are only translated when a language is specified.
+    $node = $this->backdropCreateNode(array('type' => 'translated_type'));
+    backdrop_static_reset('language_list');
+    $languages = language_list();
+    $output = token_replace('[node:content-type]', array('node' => $node), array('language' => $languages['fr']));
+    $this->assertEqual($output, 'French type name', 'The content type token is translated when a language is given.');
+    $output = token_replace('[node:content-type:description]', array('node' => $node), array('language' => $languages['fr']));
+    $this->assertEqual($output, 'French type description.', 'The content type description token is translated when a language is given.');
+    $output = token_replace('[node:content-type]', array('node' => $node));
+    $this->assertEqual($output, 'Translated type', 'The content type token is not translated without a language.');
+
+    // Empty help text is not added as a translatable string.
+    $this->backdropCreateContentType(array(
+      'type' => 'no_help',
+      'name' => 'No help',
+    ));
+    $this->checkPermissions(array(), TRUE);
+    $this->backdropLogin($this->backdropCreateUser(array('create no_help content')));
+    $this->backdropGet('fr/node/add/no-help');
+    $this->assertResponse(200);
+    $count = db_query("SELECT COUNT(*) FROM {locales_source} WHERE context = :context", array(
+      ':context' => 'config:node.type.no_help:help',
+    ))->fetchField();
+    $this->assertEqual($count, 0, 'Empty help text is not added as a translatable string.');
+  }
+}
+
+/**
  * Test node type customizations persistence.
  */
 class NodeTypePersistenceTestCase extends BackdropWebTestCase {

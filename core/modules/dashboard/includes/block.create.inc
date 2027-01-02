@@ -59,7 +59,7 @@ class DashboardCreateBlock extends Block {
         // Check access, then add a link to create content.
         if (node_access('create', $machine)) {
           $type_url_str = str_replace('_', '-', $node_type->type);
-          $create[] = l(t('Add new @type', array('@type' => t($node_type->name))), 'node/add/' . $type_url_str, array('html' => TRUE));
+          $create[] = l(t('Add new @type', array('@type' => node_type_get_name($machine))), 'node/add/' . $type_url_str, array('html' => TRUE));
           $no_access = FALSE;
         }
       }

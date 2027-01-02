@@ -2920,6 +2920,41 @@ function node_update_1024(&$sandbox) {
 }
 
 /**
+ * Mark node type strings as translatable and copy existing translations.
+ */
+function node_update_1025() {
+  $keys = array('name', 'description', 'help', 'title_label');
+  $locale_enabled = module_exists('locale');
+  if ($locale_enabled) {
+    module_load_install('locale');
+  }
+
+  $config_names = config_get_names_with_prefix('node.type.');
+  foreach ($config_names as $config_name) {
+    $config = config($config_name);
+    $translatables = $config->get('_config_translatables');
+    $translatables = is_array($translatables) ? $translatables : array();
+    $new_translatables = array_values(array_unique(array_merge($translatables, $keys)));
+    if ($new_translatables !== $translatables) {
+      $config->set('_config_translatables', $new_translatables);
+      $config->save();
+    }
+
+    // Node type strings were previously translated without a context. Copy
+    // any existing translations to the new config context. The original
+    // strings are left in place, as they may be used elsewhere.
+    if ($locale_enabled) {
+      foreach ($keys as $key) {
+        $source = $config->get($key);
+        if (is_string($source) && $source !== '') {
+          locale_copy_translations_to_context($source, 'config:' . $config_name . ':' . $key);
+        }
+      }
+    }
+  }
+}
+
+/**
  * @} End of "addtogroup updates-7.x-to-1.x"
  * The next series of updates should start at 2000.
  */

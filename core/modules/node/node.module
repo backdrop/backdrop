@@ -436,8 +436,17 @@ function node_type_get_base($node) {
  * This list can include types that are queued for addition or deletion.
  * See _node_types_build() for details.
  *
+ * The names are translated into the current language, so they should not be
+ * passed through t() again. To get the untranslated names as they are stored in
+ * config, use node_type_get_types() and read the "name" property of each type.
+ *
  * @return array
- *   An array of node type names, keyed by the type.
+ *   An array of translated node type names, keyed by the type. The names are
+ *   not sanitized.
+ *
+ * @see node_type_get_translated()
+ *
+ * @since 1.36.0 The returned names are translated into the current language.
  */
 function node_type_get_names() {
   return _node_types_build()->names;
@@ -446,16 +455,61 @@ function node_type_get_names() {
 /**
  * Returns the node type name of the passed node or node type string.
  *
+ * The name is translated into the current language, so it should not be passed
+ * through t() again. To get the untranslated name as it is stored in config,
+ * use node_type_get_type() and read its "name" property. To translate the name
+ * into a different language, use node_type_get_translated().
+ *
  * @param Node|string $node
  *   A node entity or string that indicates the node type to return.
  *
  * @return string|FALSE
- *   The node type name or FALSE if the node type is not found.
+ *   The translated node type name, which is not sanitized, or FALSE if the node
+ *   type is not found.
+ *
+ * @see node_type_get_translated()
+ *
+ * @since 1.36.0 The returned name is translated into the current language.
  */
 function node_type_get_name($node) {
   $type = _node_extract_type($node);
   $types = _node_types_build()->names;
   return isset($types[$type]) ? $types[$type] : FALSE;
+}
+
+/**
+ * Returns a translated user-facing string from a node type.
+ *
+ * Node type strings are stored in the node type's config file and are
+ * translated using the same context as Config::getTranslated(), which is
+ * "config:node.type.[type]:[key]".
+ *
+ * @param stdClass|string $type
+ *   A node type object or a node type machine name.
+ * @param string $key
+ *   The node type property to translate. One of "name", "description", "help"
+ *   or "title_label".
+ * @param string $langcode
+ *   (optional) The language code to translate to. Defaults to the current
+ *   language.
+ *
+ * @return string
+ *   The translated string, which is not sanitized. An empty string is returned
+ *   if the node type does not exist or the property is empty.
+ *
+ * @since 1.36.0 Function added.
+ */
+function node_type_get_translated($type, $key, $langcode = NULL) {
+  if (is_string($type)) {
+    $type = node_type_get_type($type);
+  }
+  if (empty($type) || !isset($type->$key) || !is_string($type->$key) || $type->$key === '') {
+    return '';
+  }
+  return t($type->$key, array(), array(
+    'context' => 'config:node.type.' . $type->type . ':' . $key,
+    'langcode' => $langcode,
+  ));
 }
 
 /**
@@ -518,6 +572,18 @@ function node_type_save($info) {
   if (isset($type_data['old_type'])) {
     unset($type_data['old_type']);
   }
+
+  // Mark user-facing strings as translatable, keeping any additional keys that
+  // have been marked translatable by other modules.
+  // @see node_type_get_translated()
+  $translatables = isset($type_data['_config_translatables']) ? (array) $type_data['_config_translatables'] : array();
+  $translatables = array_merge($translatables, array(
+    'name',
+    'description',
+    'help',
+    'title_label',
+  ));
+  $type_data['_config_translatables'] = array_values(array_unique($translatables));
 
   $config = config('node.type.' . $type->type);
   foreach ($type_data as $key => $value) {
@@ -607,7 +673,7 @@ function node_field_extra_fields() {
   foreach (node_type_get_types() as $type) {
     if ($type->has_title) {
       $extra['node'][$type->type]['form']['title'] = array(
-        'label' => $type->title_label,
+        'label' => node_type_get_translated($type, 'title_label'),
         'description' => $description,
         'weight' => -5,
       );
@@ -690,7 +756,9 @@ function node_type_update_nodes($old_type, $type) {
  * @return
  *   An object with two properties:
  *   - names: Associative array of the names of node types, keyed by the type.
- *   - types: Associative array of node type objects, keyed by the type.
+ *     The names are translated into the current language.
+ *   - types: Associative array of node type objects, keyed by the type. The
+ *     properties of these objects are not translated.
  *   These arrays will also include obsolete types: types that were previously
  *   defined by modules that have been disabled, likely by a module that was
  *   provided a node type and then was disabled. These are indicated in the
@@ -727,7 +795,8 @@ function _node_types_build() {
 
     $type = str_replace('node.type.', '', $config_name);
     $_node_types->types[$type] = node_type_set_defaults($node_type_data);
-    $_node_types->names[$type] = $node_type_data['name'];
+    // The list of names is translated. This cache is stored per-language.
+    $_node_types->names[$type] = node_type_get_translated($_node_types->types[$type], 'name');
   }
 
   // Allow modules to load their defaults into the node type info.
@@ -1854,7 +1923,8 @@ function node_menu() {
     $type_url_str = str_replace('_', '-', $type->type);
     $items['node/add/' . $type_url_str] = array(
       'title' => $type->name,
-      'title callback' => 'check_plain',
+      'title callback' => 'node_type_get_name',
+      'title arguments' => array($type->type),
       'page callback' => 'node_add',
       'page arguments' => array($type->type),
       'access callback' => 'node_access',
@@ -1864,7 +1934,8 @@ function node_menu() {
     );
     $items['node/preview/' . $type_url_str . '/%'] = array(
       'title' => $type->name,
-      'title callback' => 'check_plain',
+      'title callback' => 'node_type_get_name',
+      'title arguments' => array($type->type),
       'page callback' => 'node_preview',
       'page arguments' => array(3, $type_url_str),
       'access callback' => 'node_preview_access',
@@ -3446,7 +3517,7 @@ function node_content_form(Node $node, $form_state) {
   if ($type->has_title) {
     $form['title'] = array(
       '#type' => 'textfield',
-      '#title' => check_plain($type->title_label),
+      '#title' => check_plain(node_type_get_translated($type, 'title_label')),
       '#required' => TRUE,
       '#default_value' => $node->title,
       '#maxlength' => 255,

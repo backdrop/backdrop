@@ -26,7 +26,7 @@ function node_overview_types() {
       'label' => $name,
       'machine_name' => $type->type,
     )));
-    $row[] = filter_xss_admin($type->description);
+    $row[] = filter_xss_admin(node_type_get_translated($type, 'description'));
     $links = array();
     $links['configure'] = array(
       'title' => t('Configure'),
@@ -563,7 +563,11 @@ function node_type_form_validate($form, &$form_state) {
   // Work out what the type was before the user submitted this form
   $old_type = $form_state['values']['old_type'];
 
-  $types = node_type_get_names();
+  // Compare against the untranslated names stored in config.
+  $types = array();
+  foreach (node_type_get_types() as $key => $existing_type) {
+    $types[$key] = $existing_type->name;
+  }
 
   // 'theme' conflicts with theme_node_form().
   // '0' is invalid, since elsewhere we check it using empty().
