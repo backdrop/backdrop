@@ -11,6 +11,9 @@
  * http://php.net/manual/errorfunc.constants.php
  *
  * @return array
+ *   An array keyed by PHP error constant. Each value is an array containing
+ *   the human-readable error type and the corresponding watchdog severity
+ *   level.
  *
  * @ingroup logging_severity_levels
  */
@@ -162,6 +165,7 @@ function error_displayable(?array $error = NULL) {
     $error_level = function_exists('config_get') ? config_get('system.core', 'error_level') : ERROR_REPORTING_DISPLAY_ALL;
   }
   catch (ConfigException $e) {
+    // The configuration is not available, use the default level below.
   }
   if (empty($error_level)) {
     $error_level = ERROR_REPORTING_DISPLAY_ALL;
