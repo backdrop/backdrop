@@ -236,7 +236,6 @@ function backdrop_get_breadcrumb() {
 /**
  * Gets the path and dimensions of the site wide logo.
  *
- * @return array
  * Gets the path and dimensions of the site-wide logo.
  *
  * @since 1.36.0 Support for svg and webp logo files added. 
