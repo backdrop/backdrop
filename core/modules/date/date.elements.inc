@@ -836,11 +836,12 @@ function date_select_input_date($element, $input) {
  *
  * Create a date object set to local time from the field and
  * widget settings and item values. Default values for new entities
- * are set by the default value callback, so don't need to be accounted for here.
+ * are set by the default value callback, so don't need to be accounted for
+ * here.
  */
 function date_local_date($item, $timezone, $field, $instance, $part = 'value') {
 
-  $value = (!empty($item[$part])) ? $item[$part]: '';
+  $value = (!empty($item[$part])) ? $item[$part] : '';
 
   // If the value is empty, don't try to create a date object because it will
   // end up being the current day.
@@ -893,7 +894,9 @@ function date_default_value($field, $instance, $langcode) {
 }
 
 /**
- * Helper function for the date default value callback to set either 'value' or 'value2' to its default value.
+ * Helper function for the date default value callback.
+ *
+ * Sets either 'value' or 'value2' to its default value.
  */
 function date_default_value_part($item, $field, $instance, $langcode, $part = 'value') {
   $timezone = date_get_timezone($field['settings']['tz_handling']);
@@ -920,7 +923,8 @@ function date_default_value_part($item, $field, $instance, $langcode, $part = 'v
     else {
       // Consider timestamps.
       $string = is_numeric($item[0]['value']) ? '@' . $item[0]['value'] : $item[0]['value'];
-      // The date stored in 'value' has already been switched to the db timezone.
+      // The date stored in 'value' has already been switched to the db
+      // timezone.
       $date = new BackdropDateTime($string, $timezone_db, DATE_FORMAT_DATETIME);
     }
   }
@@ -1063,7 +1067,7 @@ function _date_popup_process_date_part(&$element) {
   // even though the Date API can handle them, so rework the value
   // we pass to the datepicker to use defaults it can accept (such as +0:+1)
   // date_range_string() adds the necessary +/- signs to the range string.
-  $date = '';
+  $date = NULL;
   if (!empty($element['#value']['date'])) {
     $date = new BackdropDateTime($element['#value']['date'], $element['#date_timezone'], _date_popup_date_format($element));
   }
@@ -1445,7 +1449,7 @@ function date_combo_element_process($element, &$form_state, $form) {
 
   // Convert UTC dates to their local values in DATETIME format,
   // and adjust the default values as specified in the field settings.
-
+  //
   // It would seem to make sense to do this conversion when the data
   // is loaded instead of when the form is created, but the loaded
   // field data is cached and we can't cache dates that have been converted
@@ -1465,7 +1469,8 @@ function date_combo_element_process($element, &$form_state, $form) {
   }
 
   // Blank out the end date for optional end dates that match the start date,
-  // except when this is a new node that has default values that should be honored.
+  // except when this is a new node that has default values that should be
+  // honored.
   if (!$date_is_default && $field['settings']['todate'] != 'required'
   && !empty($element['#default_value'][$to_field])
   && $element['#default_value'][$to_field] == $element['#default_value'][$from_field]) {
@@ -1592,9 +1597,9 @@ function date_element_empty($element, &$form_state) {
  * Don't try this if there were errors before reaching this point.
  */
 function date_combo_validate($element, &$form_state) {
-  // Disabled and hidden elements won't have any input and don't need validation,
-  // we just need to re-save the original values, from before they were processed into
-  // widget arrays and timezone-adjusted.
+  // Disabled and hidden elements won't have any input and don't need
+  // validation, we just need to re-save the original values, from before they
+  // were processed into widget arrays and timezone-adjusted.
   if (date_hidden_element($element) || !empty($element['#disabled'])) {
     form_set_value($element, $element['#date_items'], $form_state);
     return;
