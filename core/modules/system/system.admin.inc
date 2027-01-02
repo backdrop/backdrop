@@ -2087,11 +2087,39 @@ function system_image_toolkit_settings_submit($form, &$form_state) {
 function system_rss_feeds_settings() {
   $rss_config = config('system.core');
   $form['#config'] = 'system.core';
+  $form['rss_xml_enabled'] = array(
+    '#type' => 'select',
+    '#title' => t('Enable default rss.xml?'),
+    '#default_value' => (int) $rss_config->get('rss_xml_enabled'),
+    '#options' => array(
+      1 => t('Enable'),
+      0 => t('Disable'),
+    ),
+  );
+  $form['rss_xml_disabled_message'] = array(
+    '#type' => 'container',
+    '#attributes' => array('class' => array('messages', 'warning')),
+    '#states' => array(
+      'visible' => array(
+        ':input[name="rss_xml_enabled"]' => array('value' => '0'),
+      ),
+    ),
+  );
+  $form['rss_xml_disabled_message']['message'] = array(
+    '#markup' => t('Remember to also disable the %view view, as it provides its own rss.xml feed.', array('%view' => t('Promoted content'))),
+  );
+  // Only show the remaining settings while the default rss.xml is enabled.
+  $enabled_states = array(
+    'visible' => array(
+      ':input[name="rss_xml_enabled"]' => array('value' => '1'),
+    ),
+  );
   $form['rss_description'] = array(
     '#type' => 'textarea',
     '#title' => t('Feed description'),
     '#default_value' => $rss_config->get('rss_description'),
     '#description' => t('Description of your site, included in each feed.'),
+    '#states' => $enabled_states,
   );
   $form['rss_limit'] = array(
     '#type' => 'select',
@@ -2099,6 +2127,7 @@ function system_rss_feeds_settings() {
     '#default_value' => $rss_config->get('rss_limit'),
     '#options' => backdrop_map_assoc(array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30)),
     '#description' => t('Default number of items to include in each feed.'),
+    '#states' => $enabled_states,
   );
   $form['rss_viewmode'] = array(
     '#type' => 'select',
@@ -2110,9 +2139,33 @@ function system_rss_feeds_settings() {
       'fulltext' => t('Full text'),
     ),
     '#description' => t('Global setting for the default display of content items in each feed.'),
+    '#states' => $enabled_states,
   );
+  $form['#validate'][] = 'system_rss_feeds_settings_validate';
+  // Added before system_settings_form() so that it runs before the new values
+  // are saved, allowing the previous value to be compared.
+  $form['#submit'][] = 'system_rss_feeds_settings_submit';
 
   return system_settings_form($form);
+}
+
+/**
+ * Form validation handler for system_rss_feeds_settings().
+ */
+function system_rss_feeds_settings_validate($form, &$form_state) {
+  // Store the enabled setting as a boolean rather than the option key string.
+  form_set_value($form['rss_xml_enabled'], (bool) $form_state['values']['rss_xml_enabled'], $form_state);
+}
+
+/**
+ * Form submission handler for system_rss_feeds_settings().
+ */
+function system_rss_feeds_settings_submit($form, &$form_state) {
+  // The rss.xml menu item is only provided by node_menu() while enabled, so
+  // rebuild the menu if the setting has changed.
+  if ($form_state['values']['rss_xml_enabled'] !== (bool) config_get('system.core', 'rss_xml_enabled')) {
+    state_set('menu_rebuild_needed', TRUE);
+  }
 }
 
 /**

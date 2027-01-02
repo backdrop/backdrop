@@ -70,6 +70,7 @@
     "rss_description": "",
     "rss_limit":  10,
     "rss_viewmode": "fulltext",
+    "rss_xml_enabled": true,
     "site_403": "",
     "site_404": "",
     "site_favicon_theme": 0,
