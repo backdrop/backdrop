@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+AE00 to U+AEFF.
+ *
+ * Covers part of the Hangul Syllables block. Korean syllables are
+ * transliterated jamo by jamo, as in the Revised Romanization of Korean but
+ * without its sound change rules (for example, "글" becomes "geul").
+ */
 
 $base = array(
   0x00 => 'geul', 'geulg', 'geulm', 'geulb', 'geuls', 'geult', 'geulp', 'geulh', 'geum', 'geub', 'geubs', 'geus', 'geuss', 'geung', 'geuj', 'geuch',

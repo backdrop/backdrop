@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+CD00 to U+CDFF.
+ *
+ * Covers part of the Hangul Syllables block. Korean syllables are
+ * transliterated jamo by jamo, as in the Revised Romanization of Korean but
+ * without its sound change rules (for example, "촀" becomes "chyess").
+ */
 
 $base = array(
   0x00 => 'chyess', 'chyeng', 'chyej', 'chyech', 'chyek', 'chyet', 'chyep', 'chyeh', 'cho', 'chog', 'chokk', 'chogs', 'chon', 'chonj', 'chonh', 'chod',

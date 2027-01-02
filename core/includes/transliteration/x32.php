@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+3200 to U+32FF.
+ *
+ * Covers the Enclosed CJK Letters and Months block. Parenthesized and circled
+ * Korean letters and numbers are spelled out (for example, "㈀" becomes "(g)").
+ */
 
 $base = array(
   0x00 => '(g)', '(n)', '(d)', '(l)', '(m)', '(b)', '(s)', '()', '(j)', '(ch)', '(k)', '(t)', '(p)', '(h)', '(ga)', '(na)',

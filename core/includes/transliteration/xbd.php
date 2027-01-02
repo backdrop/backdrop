@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+BD00 to U+BDFF.
+ *
+ * Covers part of the Hangul Syllables block. Korean syllables are
+ * transliterated jamo by jamo, as in the Revised Romanization of Korean but
+ * without its sound change rules (for example, "봀" becomes "bols").
+ */
 
 $base = array(
   0x00 => 'bols', 'bolt', 'bolp', 'bolh', 'bom', 'bob', 'bobs', 'bos', 'boss', 'bong', 'boj', 'boch', 'bok', 'bot', 'bop', 'boh',

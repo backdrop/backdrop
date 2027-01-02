@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2500 to U+25FF.
+ *
+ * Covers the Box Drawing, Block Elements and Geometric Shapes blocks. Box
+ * drawing characters are transliterated to ASCII lines such as "-" and "|", and
+ * many shapes to "#".
+ */
 
 $base = array(
   0x00 => '-', '-', '|', '|', '-', '-', '|', '|', '-', '-', '|', '|', '+', '+', '+', '+',

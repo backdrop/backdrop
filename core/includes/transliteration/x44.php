@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+4400 to U+44FF.
+ *
+ * Covers part of the CJK Unified Ideographs Extension A block. Chinese
+ * characters are transliterated to Mandarin pinyin without tone marks (for
+ * example, "䐀" becomes "ji").
+ */
 
 $base = array(
   0x00 => 'ji', 'zhuo', 'lu', 'jun', 'xian', 'xi', 'cai', 'wen', 'zhi', 'zi', 'kun', 'cong', 'tian', 'chu', 'di', 'chun',

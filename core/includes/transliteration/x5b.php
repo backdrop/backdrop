@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+5B00 to U+5BFF.
+ *
+ * Covers part of the CJK Unified Ideographs block. Chinese characters (also
+ * used as Japanese kanji and Korean hanja) are transliterated to Mandarin
+ * pinyin without tone marks (for example, "嬀" becomes "gui").
+ */
 
 $base = array(
   0x00 => 'gui', 'deng', 'zhi', 'xu', 'yi', 'hua', 'xi', 'kui', 'rao', 'xi', 'yan', 'chan', 'jiao', 'mei', 'fan', 'fan',

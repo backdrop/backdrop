@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+FD00 to U+FDFF.
+ *
+ * Covers the end of the Arabic Presentation Forms-A block. Arabic ligatures are
+ * transliterated to the Latin letters of their consonants (for example, "ﷲ"
+ * becomes "allh").
+ */
 
 $base = array(
   0x00 => 'hy', 'jy', 'jy', 'khy', 'khy', 'sy', 'sy', 'dy', 'dy', 'shj', 'shh', 'shkh', 'shm', 'shr', 'sr', 'sr',

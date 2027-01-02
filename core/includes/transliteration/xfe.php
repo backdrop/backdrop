@@ -1,4 +1,13 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+FE00 to U+FEFF.
+ *
+ * Covers the Vertical Forms, Combining Half Marks, CJK Compatibility Forms,
+ * Small Form Variants and Arabic Presentation Forms-B blocks. Arabic letter
+ * forms are transliterated like their base letters, and vertical, small and CJK
+ * compatibility forms become ASCII punctuation.
+ */
 
 $base = array(
   0x00 => NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,

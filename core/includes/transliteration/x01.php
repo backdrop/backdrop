@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0100 to U+01FF.
+ *
+ * Covers the Latin Extended-A block and the start of the Latin Extended-B
+ * block. Extended Latin letters are transliterated to the closest unaccented
+ * ASCII letter (for example, "Ā" becomes "A").
+ */
 
 $base = array(
   0x00 => 'A', 'a', 'A', 'a', 'A', 'a', 'C', 'c', 'C', 'c', 'C', 'c', 'C', 'c', 'D', 'd',

@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+3300 to U+33FF.
+ *
+ * Covers the CJK Compatibility block. Squared Japanese words and unit symbols
+ * are spelled out in Latin letters (for example, "㌀" becomes "apartment" and
+ * "㌂" becomes "ampere").
+ */
 
 $base = array(
   0x00 => 'apartment', 'alpha', 'ampere', 'are', 'inning', 'inch', 'won', 'escudo', 'acre', 'ounce', 'ohm', 'kai-ri', 'carat', 'calorie', 'gallon', 'gamma',

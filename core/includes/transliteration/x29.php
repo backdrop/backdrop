@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2900 to U+29FF.
+ *
+ * Covers the Miscellaneous Mathematical Symbols-B block. Only the white
+ * parentheses U+2985 and U+2986 are transliterated, to "((" and "))". Other
+ * characters in this range have no transliteration.
+ */
 
 $base = array(
   0x00 => NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,

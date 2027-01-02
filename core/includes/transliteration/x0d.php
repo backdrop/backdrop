@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0D00 to U+0DFF.
+ *
+ * Covers the Malayalam and Sinhala blocks. Letters are transliterated to Latin
+ * letters in the style of ISO 15919, without diacritics (for example, "ക"
+ * becomes "ka").
+ */
 
 $base = array(
   0x00 => NULL, NULL, 'm', 'h', NULL, 'a', 'a', 'i', 'i', 'u', 'u', 'r', 'l', NULL, 'e', 'e',

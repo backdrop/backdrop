@@ -1,4 +1,14 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+3000 to U+30FF.
+ *
+ * Covers the CJK Symbols and Punctuation, Hiragana and Katakana blocks. CJK
+ * punctuation is replaced with ASCII equivalents, and Japanese kana are
+ * transliterated to Hepburn-style romaji (for example, "し" becomes "shi").
+ * Voicing marks are dropped, so "が" becomes "ka", and small kana are prefixed
+ * with "~".
+ */
 
 $base = array(
   0x00 => ' ', ',', '.', '"', '[JIS]', '"', '/', 'ling', '<', '>', '<<', '>>', '[', '] ', '{', '} ',

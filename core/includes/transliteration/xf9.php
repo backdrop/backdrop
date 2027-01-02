@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+F900 to U+F9FF.
+ *
+ * Covers part of the CJK Compatibility Ideographs block. Chinese characters are
+ * transliterated to Mandarin pinyin without tone marks (for example, "豈"
+ * becomes "qi").
+ */
 
 $base = array(
   0x00 => 'qi', 'geng', 'che', 'jia', 'hua', 'chuan', 'ju', 'gui', 'gui', 'qi', 'jin', 'la', 'nai', 'lan', 'lai', 'luo',

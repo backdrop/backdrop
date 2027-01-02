@@ -1,4 +1,13 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2100 to U+21FF.
+ *
+ * Covers the Letterlike Symbols, Number Forms and Arrows blocks. Letterlike
+ * symbols become the letters they resemble, fractions and Roman numerals are
+ * spelled out (for example, "⅓" becomes " 1/3"), and arrows become ASCII
+ * characters such as "-" and "|".
+ */
 
 $base = array(
   0x00 => 'a/c', 'a/s', 'C', '', '', 'c/o', 'c/u', '', '', '', 'g', 'H', 'x', 'H', 'h', '',

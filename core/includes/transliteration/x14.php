@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+1400 to U+14FF.
+ *
+ * Covers part of the Unified Canadian Aboriginal Syllabics block. Syllables are
+ * transliterated to Latin syllables (for example, "ᐃ" becomes "i").
+ */
 
 $base = array(
   0x00 => NULL, 'ai', 'aai', 'i', 'ii', 'u', 'uu', 'oo', 'ee', 'i', 'a', 'aa', 'we', 'we', 'wi', 'wi',

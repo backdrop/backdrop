@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0E00 to U+0EFF.
+ *
+ * Covers the Thai and Lao blocks. Letters are transliterated to Latin letters
+ * by their sounds (for example, "ก" becomes "k").
+ */
 
 $base = array(
   0x00 => NULL, 'k', 'kh', 'kh', 'kh', 'kh', 'kh', 'ng', 'c', 'ch', 'ch', 's', 'ch', 'y', 'd', 't',

@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0300 to U+03FF.
+ *
+ * Covers the Combining Diacritical Marks block, which is removed, and the Greek
+ * and Coptic block. Greek letters are transliterated to Latin letters (for
+ * example, "θ" becomes "th" and "ψ" becomes "ps").
+ */
 
 $base = array(
   0x00 => '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',

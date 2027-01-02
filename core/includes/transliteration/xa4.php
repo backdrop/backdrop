@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+A400 to U+A4FF.
+ *
+ * Covers the end of the Yi Syllables block and the Yi Radicals block. Syllables
+ * are transliterated to Yi pinyin, in which a final "t", "x" or "p" marks the
+ * tone.
+ */
 
 $base = array(
   0x00 => 'qiet', 'qiex', 'qie', 'qiep', 'quot', 'quox', 'quo', 'quop', 'qot', 'qox', 'qo', 'qop', 'qut', 'qux', 'qu', 'qup',

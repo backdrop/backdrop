@@ -1,4 +1,13 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+3100 to U+31FF.
+ *
+ * Covers the Hangul Compatibility Jamo, Bopomofo, Bopomofo Extended and Kanbun
+ * blocks. Korean letters (jamo) are transliterated as in the Revised
+ * Romanization of Korean, Bopomofo (Zhuyin) symbols to Latin letters, and
+ * Kanbun annotation marks are removed.
+ */
 
 $base = array(
   0x00 => NULL, NULL, NULL, NULL, NULL, 'b', 'p', 'm1', 'f', 'd', 't', 'n1', 'l', 'g', 'k', 'h',

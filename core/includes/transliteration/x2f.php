@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2F00 to U+2FFF.
+ *
+ * Covers the Kangxi Radicals block. Radicals are transliterated to Mandarin
+ * pinyin without tone marks (for example, "⼈" becomes "ren").
+ */
 
 $base = array(
   0x00 => 'yi', 'gun', 'zhu', 'pie', 'yi', 'jue', 'er', 'tou', 'ren', 'er', 'ru', 'ba', 'jiong', 'mi', 'bing', 'ji',

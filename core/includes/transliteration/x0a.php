@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0A00 to U+0AFF.
+ *
+ * Covers the Gurmukhi and Gujarati blocks. Letters are transliterated to Latin
+ * letters in the style of ISO 15919, without diacritics (for example, "ਕ"
+ * becomes "ka").
+ */
 
 $base = array(
   0x00 => NULL, NULL, 'N', NULL, NULL, 'a', 'a', 'i', 'i', 'u', 'u', NULL, NULL, NULL, NULL, 'e',

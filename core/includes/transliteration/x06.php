@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0600 to U+06FF.
+ *
+ * Covers the Arabic block. Arabic letters are transliterated to Latin letters
+ * (for example, "ش" becomes "sh"), and some marks are removed.
+ */
 
 $base = array(
   0x00 => NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, ',', NULL, NULL, NULL,

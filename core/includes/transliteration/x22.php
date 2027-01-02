@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2200 to U+22FF.
+ *
+ * Covers the Mathematical Operators block. Only the few operators that have
+ * ASCII equivalents are transliterated (for example, "≪" becomes "<<"). Other
+ * characters in this range have no transliteration.
+ */
 
 $base = array(
   0x00 => NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,

@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2E00 to U+2EFF.
+ *
+ * Covers the CJK Radicals Supplement block. Radicals are transliterated to
+ * Mandarin pinyin without tone marks.
+ */
 
 $base = array(
   0x00 => NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,

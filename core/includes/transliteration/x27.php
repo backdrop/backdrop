@@ -1,4 +1,10 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2700 to U+27FF.
+ *
+ * Covers the Dingbats block. Dingbats have no ASCII equivalent and are removed.
+ */
 
 $base = array(
   0x00 => NULL, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',

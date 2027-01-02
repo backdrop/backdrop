@@ -1,4 +1,13 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0400 to U+04FF.
+ *
+ * Covers the Cyrillic block. Cyrillic letters are transliterated to Latin
+ * letters based on ISO 9, with diacritics removed (for example, "ж" and "з"
+ * both become "z"). Bulgarian, Kyrgyz and Ukrainian overrides are in bg.php,
+ * kg.php and uk.php.
+ */
 
 $base = array(
   0x00 => 'E', 'E', 'D', 'G', 'E', 'Z', 'I', 'I', 'J', 'L', 'N', 'C', 'K', 'I', 'U', 'D',

@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0500 to U+05FF.
+ *
+ * Covers the Armenian and Hebrew blocks. Letters and Hebrew vowel points are
+ * transliterated to Latin letters, and Hebrew cantillation marks are removed.
+ */
 
 $base = array(
   0x00 => NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,

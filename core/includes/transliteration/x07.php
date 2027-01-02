@@ -1,4 +1,11 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+0700 to U+07FF.
+ *
+ * Covers the Syriac and Thaana blocks. Letters are transliterated to Latin
+ * letters.
+ */
 
 $base = array(
   0x00 => '//', '/', ',', '!', '!', '-', ',', ',', ';', '?', '~', '{', '}', '*', NULL, '',

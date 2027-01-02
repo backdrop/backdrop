@@ -1,4 +1,15 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+2000 to U+20FF.
+ *
+ * Covers the General Punctuation, Superscripts and Subscripts, Currency Symbols
+ * and Combining Diacritical Marks for Symbols blocks. Punctuation is replaced
+ * with ASCII equivalents (for example, curly quotes become straight quotes),
+ * superscript and subscript digits become plain digits, and currency symbols
+ * become abbreviations (for example, "€" becomes "EU"). Combining marks and
+ * invisible formatting characters are removed.
+ */
 
 $base = array(
   0x00 => ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '', '', '', '',

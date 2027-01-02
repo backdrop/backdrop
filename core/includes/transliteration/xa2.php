@@ -1,4 +1,12 @@
 <?php
+/**
+ * @file
+ * Transliteration data for Unicode characters U+A200 to U+A2FF.
+ *
+ * Covers part of the Yi Syllables block. Syllables are transliterated to Yi
+ * pinyin, in which a final "t", "x" or "p" marks the tone (for example, "ꈀ"
+ * becomes "kax").
+ */
 
 $base = array(
   0x00 => 'kax', 'ka', 'kap', 'kuox', 'kuo', 'kuop', 'kot', 'kox', 'ko', 'kop', 'ket', 'kex', 'ke', 'kep', 'kut', 'kux',
