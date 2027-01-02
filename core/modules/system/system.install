@@ -3952,12 +3952,18 @@ function system_update_1108() {
 function system_update_1109() {
   $config = config('layout.layout.admin_default');
   if (!$config->isNew()) {
+    $changed = FALSE;
     foreach (array('55f542fe-0763-453b-ba3e-62677ea559e5', 'default') as $id) {
-      if (!empty($config->get('content.' . $id . '.uuid')) && empty($config->get('content.' . $id . '.data.uuid'))) {
-        $config->set('content.' . $id . '.data.uuid', $id);
-        $config->clear('content.' . $id . '.uuid');
-        $config->save();
+      $block = $config->get('content.' . $id);
+      if ($block && (empty($block['data']['uuid']) || isset($block['uuid']))) {
+        $block['data']['uuid'] = $id;
+        unset($block['uuid']);
+        $config->set('content.' . $id, $block);
+        $changed = TRUE;
       }
+    }
+    if ($changed) {
+      $config->save();
     }
   }
 }
