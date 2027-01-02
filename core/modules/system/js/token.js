@@ -307,8 +307,8 @@ Backdrop.behaviors.tokenBrowser = {
       });
     }
 
-    // Set up listener for the token tree button.
-    $(context).find('button').on('click', expand);
+    // Set up listener for the token tree buttons.
+    $(context).find('.tree-grid-parent button').once('token-browser-expand').on('click', expand);
 
     // Keep track of which textfield was last selected/focused.
     $(context).find('textarea, input[type="text"]').once('token-browser-field-focus').on('focus', function() {
