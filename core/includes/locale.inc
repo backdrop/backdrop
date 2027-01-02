@@ -521,6 +521,7 @@ function locale_language_url_rewrite_url(&$path, array &$options) {
  * Reads language prefixes and uses the langcode if no prefix is set.
  *
  * @return array
+ *   An array of path prefixes, keyed by language code.
  */
 function locale_language_negotiation_url_prefixes() {
   return config_get('locale.settings', 'language_negotiation_url_prefixes');
@@ -537,6 +538,7 @@ function locale_language_negotiation_url_prefixes_save(array $prefixes) {
  * Reads language domains.
  *
  * @return array
+ *   An array of domains, keyed by language code.
  */
 function locale_language_negotiation_url_domains() {
   return config_get('locale.settings', 'language_negotiation_url_domains');
@@ -611,6 +613,7 @@ function locale_language_url_rewrite_session(&$path, array &$options) {
  *   String to check if it is safe.
  *
  * @return bool
+ *   TRUE if the string contains only allowed HTML, FALSE otherwise.
  */
 function locale_string_is_safe($string) {
   // Some strings have tokens in them. For tokens in the first part of href or

@@ -591,6 +591,7 @@ function menu_execute_active_handler($path = NULL, $deliver = TRUE, $route_handl
  *   A menu router item.
  *
  * @return mixed
+ *   The return value of the router item's page callback.
  *
  * @see menu_execute_active_handler()
  * @see layout_router_handler()
@@ -684,13 +685,12 @@ function _menu_load_objects(array &$item, array &$map) {
 /**
  * Checks access to a menu item using the access callback.
  *
+ * $item['access'] becomes TRUE if the item is accessible, FALSE otherwise.
+ *
  * @param array $item
  *   A menu router or menu link item.
  * @param array $map
  *   An array of path arguments; for example, array('node', '5').
- *
- * @return void
- *   $item['access'] becomes TRUE if the item is accessible, FALSE otherwise.
  */
 function _menu_check_access(array &$item, array $map) {
   $item['access'] = FALSE;
@@ -724,6 +724,13 @@ function _menu_check_access(array &$item, array $map) {
  * strings in the database, yet display of them in the language required
  * by the current user.
  *
+ * Changes are made to $item directly:
+ * - $item['title'] is localized according to $item['title_callback']. If an
+ *   item's callback is check_plain(), $item['options']['html'] becomes TRUE.
+ * - $item['description'] is translated using t(). When doing link
+ *   translation and the $item['options']['attributes']['title'] (link title
+ *   attribute) matches the description, it is translated as well.
+ *
  * @param array $item
  *   A menu router item or a menu link item.
  * @param array $map
@@ -733,15 +740,6 @@ function _menu_check_access(array &$item, array $map) {
  * @param bool $link_translate
  *   TRUE if we are translating a menu link item; FALSE if we are
  *   translating a menu router item.
- *
- * @return void
- *   No return value.
- *   $item['title'] is localized according to $item['title_callback'].
- *   If an item's callback is check_plain(), $item['options']['html'] becomes
- *   TRUE.
- *   $item['description'] is translated using t().
- *   When doing link translation and the $item['options']['attributes']['title']
- *   (link title attribute) matches the description, it is translated as well.
  */
 function _menu_item_localize(array &$item, array $map, $link_translate = FALSE) {
   $callback = $item['title_callback'];
@@ -916,6 +914,7 @@ function _menu_link_map_translate(array &$map, $to_arg_functions) {
  *   The current index of the map array.
  *
  * @return string
+ *   The remaining path components, joined with slashes.
  */
 function menu_tail_to_arg($arg, array $map, $index) {
   return implode('/', array_slice($map, $index));
@@ -1852,6 +1851,7 @@ function template_preprocess_menu_tree(&$variables) {
  *   - tree: An HTML string containing the tree's items.
  *
  * @return string
+ *   The HTML for the menu tree wrapper.
  *
  * @see template_preprocess_menu_tree()
  * @ingroup themeable
@@ -1868,6 +1868,7 @@ function theme_menu_tree(array $variables) {
  *   - element: Structured array data for a menu link.
  *
  * @return string
+ *   The HTML for the menu link and any submenu.
  *
  * @ingroup themeable
  */
@@ -1893,6 +1894,7 @@ function theme_menu_link(array $variables) {
  *     - #active: A boolean indicating whether the local task is active.
  *
  * @return string
+ *   The HTML for the local task link.
  *
  * @ingroup themeable
  */
@@ -1929,6 +1931,7 @@ function theme_menu_local_task(array $variables) {
  *       keys.
  *
  * @return string
+ *   The HTML for the local action link.
  *
  * @see theme_menu_local_actions()
  * @ingroup themeable
@@ -1959,6 +1962,7 @@ function theme_menu_local_action(array $variables) {
  *     - actions: An array of action links.
  *
  * @return string
+ *   The HTML for the local actions.
  *
  * @see theme_menu_local_action()
  * @ingroup themeable
@@ -1981,6 +1985,7 @@ function theme_menu_local_actions(array $variables) {
  *     - text: Translated text for the menu toggle button.
  *
  * @return string
+ *   The HTML for the menu toggle.
  *
  * @see theme_menu_toggle()
  * @ingroup themeable
@@ -2059,6 +2064,7 @@ function menu_set_custom_theme() {
  * Returns an array containing the names of system-defined (default) menus.
  *
  * @return array
+ *   An array of system menu names, keyed by machine name.
  */
 function menu_list_system_menus() {
   return array(
@@ -2476,6 +2482,7 @@ function menu_contextual_links($module, $parent_path, array $args) {
  * Returns the rendered local tasks at the top level.
  *
  * @return string
+ *   The rendered primary tabs, or an empty string if there is one tab or fewer.
  */
 function menu_primary_local_tasks() {
   $links = menu_local_tasks(0);
@@ -2487,6 +2494,8 @@ function menu_primary_local_tasks() {
  * Returns the rendered local tasks at the second level.
  *
  * @return string
+ *   The rendered secondary tabs, or an empty string if there is one tab or
+ *   fewer.
  */
 function menu_secondary_local_tasks() {
   $links = menu_local_tasks(1);
@@ -2498,6 +2507,7 @@ function menu_secondary_local_tasks() {
  * Returns the rendered local actions at the current level.
  *
  * @return string
+ *   The rendered local actions.
  */
 function menu_local_actions() {
   $links = menu_local_tasks();
@@ -2508,6 +2518,7 @@ function menu_local_actions() {
  * Returns the router path, or the path for a default local task's parent.
  *
  * @return string
+ *   The root path for the current page tabs.
  */
 function menu_tab_root_path() {
   $links = menu_local_tasks();
@@ -2518,6 +2529,7 @@ function menu_tab_root_path() {
  * Returns rendered HTML for the primary and secondary tabs.
  *
  * @return string
+ *   The rendered primary and secondary tabs.
  */
 function menu_local_tabs() {
   return theme('menu_local_tasks', array(
@@ -2535,6 +2547,7 @@ function menu_local_tabs() {
  *     - secondary: (optional) An array of local tasks (tabs).
  *
  * @return string
+ *   The HTML for the primary and secondary tabs.
  *
  * @ingroup themeable
  * @see menu_local_tasks()
@@ -2564,7 +2577,7 @@ function theme_menu_local_tasks(array $variables) {
  * The active menu for the page determines the active trail.
  *
  * @param array|null $menu_names
- *   (Optional) A list of menu names.
+ *   (optional) A list of menu names.
  *
  * @return array
  *   An array of menu machine names, in order of preference. The
@@ -2589,6 +2602,7 @@ function menu_set_active_menu_names($menu_names = NULL) {
  * Gets the active menu for the current page.
  *
  * @return array
+ *   An array of menu machine names, in order of preference.
  */
 function menu_get_active_menu_names() {
   return menu_set_active_menu_names();
@@ -2827,6 +2841,7 @@ function menu_get_active_trail() {
  * Gets the breadcrumb for the current page, as determined by the active trail.
  *
  * @return array
+ *   An array of links for the breadcrumb.
  *
  * @see menu_set_active_trail()
  */
@@ -2880,6 +2895,7 @@ function menu_get_active_breadcrumb() {
  * Gets the title of the current page, as determined by the active trail.
  *
  * @return string
+ *   The title of the current page.
  */
 function menu_get_active_title() {
   $active_trail = menu_get_active_trail();
@@ -3030,6 +3046,7 @@ function menu_rebuild() {
  * Collects and alters the menu definitions.
  *
  * @return array
+ *   An array containing the menu router items and the list of path masks.
  */
 function menu_router_build() {
   // We need to manually call each module so that we can know which module
@@ -3059,6 +3076,7 @@ function menu_router_build() {
  *   The new menu.
  *
  * @return array|null
+ *   The menu router, or NULL if it has not been stored.
  */
 function _menu_router_cache(?array $new_menu = NULL) {
   $menu = &backdrop_static(__FUNCTION__);
@@ -3073,6 +3091,7 @@ function _menu_router_cache(?array $new_menu = NULL) {
  * Gets the menu router.
  *
  * @return array|null
+ *   The menu router, or NULL if it has not been built.
  */
 function menu_get_router() {
   // Check first if we have it in memory already.
@@ -3090,6 +3109,7 @@ function menu_get_router() {
  *   A router item.
  *
  * @return array
+ *   The menu link, with properties derived from the router item.
  */
 function _menu_link_build(array $item) {
   // Suggested items are disabled by default.
@@ -3234,7 +3254,7 @@ function _menu_navigation_links_rebuild(array $menu) {
  * @param array $links
  *   An array of menu links to clone.
  * @param string|null $menu_name
- *   (Optional) The name of a menu that the links will be cloned for. If not
+ *   (optional) The name of a menu that the links will be cloned for. If not
  *   set, the cloned links will be in the same menu as the original set of
  *   links that were passed in.
  *
@@ -3722,7 +3742,7 @@ function menu_link_maintain($module, $op, $link_path, $link_title) {
         'module' => $module,
       );
       return menu_link_save($menu_link);
-      break; // phpcs:ignore
+
     case 'update':
       $result = db_query("SELECT * FROM {menu_links} WHERE link_path = :link_path AND module = :module AND customized = 0", array(
         ':link_path' => $link_path,
@@ -3734,6 +3754,7 @@ function menu_link_maintain($module, $op, $link_path, $link_title) {
         menu_link_save($link);
       }
       break;
+
     case 'delete':
       menu_link_delete(NULL, $link_path);
       break;
@@ -3751,7 +3772,6 @@ function menu_link_maintain($module, $op, $link_path, $link_title) {
  *
  * @return int
  *   The relative depth, or zero.
- *
  */
 function menu_link_children_relative_depth(array $item) {
   $query = db_select('menu_links');
@@ -3885,6 +3905,7 @@ function _menu_link_parents_set(array &$item, array $parent) {
  *   An associative array of router callbacks with router items.
  *
  * @return array
+ *   An array containing the menu router items and the list of path masks.
  */
 function _menu_router_build(array $callbacks) {
   // First pass: separate callbacks from paths, making paths ready for
@@ -4119,6 +4140,7 @@ function _menu_router_build(array $callbacks) {
  *   An array of bit masks.
  *
  * @return array
+ *   The menu router items that were saved.
  */
 function _menu_router_save(array $menu, array $masks) {
   // Delete the existing router since we have some data to replace it.

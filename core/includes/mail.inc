@@ -116,7 +116,7 @@ define('MAIL_LINE_ENDINGS', isset($_SERVER['WINDIR']) || (isset($_SERVER['SERVER
  *   written to the watchdog. (Success means nothing more than the message being
  *   accepted at php-level, which still doesn't guarantee it to be delivered.)
  */
-function backdrop_mail($module, $key, $to, stdClass $language, array $params = array(), $reply = NULL, $send = TRUE) {
+function backdrop_mail($module, $key, $to, $language, array $params = array(), $reply = NULL, $send = TRUE) {
   $from = config_get('system.core', 'site_mail');
   if (empty($from)) {
     $from = ini_get('sendmail_from');
@@ -259,6 +259,7 @@ function backdrop_mail($module, $key, $to, stdClass $language, array $params = a
  *   alter hook in backdrop_mail() would have been {$module}_{$key}.
  *
  * @return MailSystemInterface
+ *   An instance of the mail system class for this module and key.
  *
  * @throws Exception
  */
@@ -353,7 +354,7 @@ interface MailSystemInterface {
  * @param string $text
  *   The plain text to process.
  * @param string $indent
- *   (Optional) A string to indent the text with. Only '>' characters are
+ *   (optional) A string to indent the text with. Only '>' characters are
  *   repeated on subsequent wrapped lines. Others are replaced by spaces.
  *
  * @return string
@@ -410,7 +411,7 @@ function backdrop_wrap_mail($text, $indent = '') {
  * @param string $string
  *   The string to be transformed.
  * @param array|null $allowed_tags
- *   (Optional). If supplied, a list of tags that will be transformed. If
+ *   (optional) If supplied, a list of tags that will be transformed. If
  *   omitted, all supported tags are transformed.
  *
  * @return string
@@ -457,10 +458,13 @@ function backdrop_html_to_text($string, ?array $allowed_tags = NULL) {
   // Note: PHP ensures the array consists of alternating delimiters and literals
   // and begins and ends with a literal (inserting $null as required).
   $tag = FALSE; // Odd/even counter (tag or no tag)
-  $casing = NULL; // Case conversion function.
+  // Case conversion function.
+  $casing = NULL;
   $output = '';
-  $indent = array(); // All current indentation string chunks.
-  $lists = array(); // Array of counters for opened lists.
+  // All current indentation string chunks.
+  $indent = array();
+  // Array of counters for opened lists.
+  $lists = array();
   foreach ($split as $value) {
     $chunk = NULL; // Holds a string ready to be formatted and output.
 
@@ -487,7 +491,13 @@ function backdrop_html_to_text($string, ?array $allowed_tags = NULL) {
           $indent[] = count($lists) ? ' "' : '>';
           break;
         case 'li':
-          $indent[] = isset($lists[0]) && is_numeric($lists[0]) ? ' ' . ($lists[0]++) . ') ' : ' * ';
+          if (isset($lists[0]) && is_numeric($lists[0])) {
+            $indent[] = ' ' . $lists[0] . ') ';
+            $lists[0]++;
+          }
+          else {
+            $indent[] = ' * ';
+          }
           break;
         case 'dd':
           $indent[] = '    ';
@@ -602,11 +612,13 @@ function _backdrop_wrap_mail_line(&$line, $key, array $values) {
  * Callback for preg_replace_callback() within backdrop_html_to_text().
  *
  * @param array|null $match
- *   (Optional) Matches found.
+ *   (optional) Matches found.
  * @param bool $reset
- *   If TRUE, reset internal URL list.
+ *   (optional) If TRUE, reset internal URL list. Defaults to FALSE.
  *
- * @return array
+ * @return string|array
+ *   When called with $match, the link label followed by a numbered reference
+ *   to the URL. Otherwise, the list of URLs collected so far.
  */
 function _backdrop_html_to_mail_urls($match = NULL, $reset = FALSE) {
   global $base_url, $base_path;
@@ -637,6 +649,7 @@ function _backdrop_html_to_mail_urls($match = NULL, $reset = FALSE) {
  *
  * @param string $indent
  *   Indent string from which to replace non-quotation markers.
+ *
  * @return string
  *   Cleaned indent string.
  */
@@ -652,9 +665,10 @@ function _backdrop_html_to_text_clean($indent) {
  * @param string $pad
  *   String to pad text with.
  * @param string $prefix
- *   (Optional) Add a prefix to the text.
+ *   (optional) Add a prefix to the text. Defaults to an empty string.
  *
  * @return string
+ *   The padded text.
  *
  * @see backdrop_html_to_text()
  */

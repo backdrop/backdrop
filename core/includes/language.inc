@@ -358,6 +358,7 @@ function language_negotiation_set($type, array $negotiation) {
  *
  * @param string $type
  *   The language negotiation type.
+ *
  * @return array
  *   An array of language negotiation providers.
  */

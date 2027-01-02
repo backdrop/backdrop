@@ -73,6 +73,7 @@ function lock_initialize() {
  * Helper function to get this request's unique ID.
  *
  * @return string
+ *   The unique ID for this request.
  */
 function _lock_id() {
   // Do not use backdrop_static(). This identifier refers to the current

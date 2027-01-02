@@ -361,7 +361,8 @@ function module_load_include($type, $module, $name = NULL) {
  * @param string $type
  *   The include file's type (file extension).
  * @param string|null $name
- *   (Optional) File name to include.
+ *   (optional) File name to include, without the extension. Defaults to the
+ *   module name.
  */
 function module_load_all_includes($type, $name = NULL) {
   $modules = module_list();
@@ -394,7 +395,8 @@ function module_load_all_includes($type, $name = NULL) {
  * @param array $module_list
  *   An array of module names.
  * @param bool $enable_dependencies
- *   (Optional)
+ *   (optional) Whether to also enable the modules' dependencies. Defaults to
+ *   TRUE.
  *   - If TRUE, dependency-checking is enabled. This means that any modules the
  *     passed-in module(s) depend on will be automatically added and enabled in
  *     the correct order. If any dependencies are unavailable, the passed-in
@@ -566,7 +568,8 @@ function module_enable(array $module_list, $enable_dependencies = TRUE) {
  * @param array $module_list
  *   An array of module names.
  * @param bool $disable_dependents
- *   (Optional)
+ *   (optional) Whether to also disable modules that depend on these modules.
+ *   Defaults to TRUE.
  *   - If TRUE, dependency-checking is enabled. This means that any modules
  *     dependent on the passed-in module(s) will be automatically added and
  *     disabled in the correct order. Note that dependency-checking incurs a
