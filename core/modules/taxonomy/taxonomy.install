@@ -147,6 +147,7 @@ function taxonomy_schema() {
         'default'=> 0,
       ),
     ),
+    'primary key' => array('nid', 'tid'),
     'indexes' => array(
       'term_node' => array('tid', 'sticky', 'created'),
       'nid' => array('nid'),
@@ -426,6 +427,40 @@ function taxonomy_update_1010() {
     }
     $config->save();
   }
+}
+
+/**
+ * Add primary key to taxonomy_index table.
+ */
+function taxonomy_update_1011() {
+  // If the primary key already exists, the update has completed.
+  if (db_index_exists('taxonomy_index', 'PRIMARY')) {
+    return;
+  }
+
+  // Replace each set of duplicate rows with a single row.
+  $duplicates = db_query("SELECT nid, tid, MAX(sticky) AS sticky, MAX(created) AS created
+    FROM {taxonomy_index}
+    GROUP BY nid, tid
+    HAVING COUNT(*) > 1")->fetchAll(PDO::FETCH_ASSOC);
+
+  foreach ($duplicates as $row) {
+    $transaction = db_transaction();
+
+    db_delete('taxonomy_index')
+      ->condition('nid', $row['nid'])
+      ->condition('tid', $row['tid'])
+      ->execute();
+
+    db_insert('taxonomy_index')
+      ->fields($row)
+      ->execute();
+
+    unset($transaction);
+  }
+
+  // Add the composite primary key.
+  db_add_primary_key('taxonomy_index', array('nid', 'tid'));
 }
 
 /**
