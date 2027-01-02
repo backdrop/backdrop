@@ -3947,11 +3947,6 @@ function system_update_1108() {
 }
 
 /**
- * @} End of "defgroup updates-7.x-to-1.x"
- * The next series of updates should start at 2000.
- */
-
-/**
  * Fix faulty Default Administrative Layout structure for sites upgraded from Drupal 7.
  */
 function system_update_1109() {
@@ -3966,3 +3961,8 @@ function system_update_1109() {
     } 
   }
 }
+
+/**
+ * @} End of "defgroup updates-7.x-to-1.x"
+ * The next series of updates should start at 2000.
+ */
