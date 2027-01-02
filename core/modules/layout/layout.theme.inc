@@ -416,7 +416,7 @@ function layout_preprocess_layout(&$variables) {
       // Custom IDs are left off administrative pages, where they could conflict
       // with the IDs used by the page itself.
       elseif (!$variables['admin'] && !empty($row['id'])) {
-        $row['row_id'] = 'id="' . check_plain($row['id']) . '"';
+        $row['row_id'] = 'id="' . backdrop_html_id($row['id']) . '"';
       }
       $row['element'] = !empty($row['element']) ? $row['element'] : 'div';
       $row['row_label'] = t('@element row', array('@element' => "<$row[element]>"));

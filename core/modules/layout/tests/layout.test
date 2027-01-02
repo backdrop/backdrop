@@ -3674,9 +3674,19 @@ class LayoutFlexibleTemplateTest extends BackdropWebTestCase {
     // Check that invalid and duplicate row IDs are rejected.
     $this->backdropGet($flexible_layout_configure_link);
     $this->clickLink(t('Configure'), 1);
-    foreach (array('1-about', 'about us', '#about', 'about"') as $invalid_id) {
+    $invalid_ids = array(
+      '1-about',
+      'about us',
+      '#about',
+      'about"',
+      'About',
+      'about_us',
+      'about--us',
+      'about-',
+    );
+    foreach ($invalid_ids as $invalid_id) {
       $this->backdropPost(NULL, array('row_id' => $invalid_id), t('Save configuration'));
-      $this->assertText(t('The row ID must start with a letter and contain only letters, numbers, hyphens, and underscores.'));
+      $this->assertText(t('The row ID must start with a lowercase letter and contain only lowercase letters, numbers, and single hyphens between them.'));
     }
     $this->backdropPost(NULL, array('row_id' => 'custom-row-id'), t('Save configuration'));
     $this->assertRaw(t('The row ID %id is already used by another row in this layout template.', array('%id' => 'custom-row-id')));
@@ -3694,6 +3704,17 @@ class LayoutFlexibleTemplateTest extends BackdropWebTestCase {
     $this->backdropPost(NULL, array(), t('Save layout template'));
     $this->backdropGet($layout_url);
     $this->assertFieldByXPath('//main[@id="changed-row-id"]', NULL, 'The row ID was kept after changing the region widths.');
+
+    // Check that the row ID is made unique if a block on the page already uses
+    // it. The layout has three "foo" blocks, which use the first three IDs.
+    $this->backdropGet($flexible_layout_configure_link);
+    $this->clickLink(t('Configure'), 0);
+    $this->backdropPost(NULL, array('row_id' => 'layout-test-foo'), t('Save configuration'));
+    $this->backdropPost(NULL, array(), t('Save layout template'));
+    $this->backdropGet($layout_url);
+    $elements = $this->xpath('//*[@id=:id]', array(':id' => 'layout-test-foo'));
+    $this->assertEqual(count($elements), 1, 'The ID used by a block is not repeated on the row.');
+    $this->assertFieldByXPath('//main[@id="layout-test-foo--4"]', NULL, 'A counter is added to a row ID that is already in use.');
 
     // Go to the template editor and add a new row.
     $flexible_layout_configure_link = 'admin/structure/layouts/settings/flexible-template/' . $template_machine_name1 . '/configure';

@@ -597,7 +597,7 @@ function layout_flexible_template_edit_row_form($form, &$form_state, LayoutFlexi
     '#title' => t('Row ID'),
     '#type' => 'textfield',
     '#default_value' => isset($row_data['id']) ? $row_data['id'] : '',
-    '#description' => t('Allows linking directly to this row. For example, enter <code>about</code> to link to this row with <code>#about</code>. Must be unique on the page.'),
+    '#description' => t('Allows linking directly to this row. For example, enter <code>about</code> to link to this row with <code>#about</code>. Use lowercase letters, numbers, and hyphens. If something else on the page already uses this ID, a number is added to the row ID and the link will not go to this row.'),
   );
 
   $form['actions'] = array('#type' => 'actions');
@@ -735,8 +735,10 @@ function layout_flexible_template_edit_row_validate($form, &$form_state) {
 
   $row_id = trim($form_state['values']['row_id']);
   if ($row_id !== '') {
-    if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $row_id)) {
-      form_set_error('row_id', t('The row ID must start with a letter and contain only letters, numbers, hyphens, and underscores.'));
+    // Only allow IDs that backdrop_html_id() leaves unchanged when the row is
+    // displayed, so that links to the row work as entered.
+    if (!preg_match('/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/D', $row_id)) {
+      form_set_error('row_id', t('The row ID must start with a lowercase letter and contain only lowercase letters, numbers, and single hyphens between them.'));
     }
     else {
       foreach ($form_state['flexible_template']->rows as $name => $row) {
