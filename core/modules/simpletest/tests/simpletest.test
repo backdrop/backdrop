@@ -70,10 +70,12 @@ class SimpleTestFunctionalTest extends BackdropWebTestCase {
       $user = $this->backdropCreateUser();
       $this->backdropLogin($user);
       $headers = $this->backdropGetHeaders(TRUE);
-      $this->assertEqual(count($headers), 2, 'There was one intermediate request.');
+      // The second redirect removes the login check from the URL.
+      // See user_init().
+      $this->assertEqual(count($headers), 3, 'There were two intermediate requests.');
       $this->assertTrue(strpos($headers[0][':status'], '302') !== FALSE, 'Intermediate response code was 302.');
       $this->assertFalse(empty($headers[0]['location']), 'Intermediate request contained a Location header.');
-      $this->assertEqual($this->getUrl(), $headers[0]['location'], 'HTTP redirect was followed');
+      $this->assertEqual($this->getUrl(), $headers[1]['location'], 'HTTP redirects were followed');
       $this->assertFalse($this->backdropGetHeader('Location'), 'Headers from intermediate request were reset.');
       $this->assertResponse(200, 'Response code from intermediate request was reset.');
 
@@ -88,10 +90,12 @@ class SimpleTestFunctionalTest extends BackdropWebTestCase {
         'name' => $user->name,
         'pass' => $user->pass_raw
       );
+      $maximum_redirects = $this->maximumRedirects;
       $this->maximumRedirects = 1;
       $this->backdropPost('user?destination=user/logout', $edit, t('Log in'));
       $headers = $this->backdropGetHeaders(TRUE);
       $this->assertEqual(count($headers), 2, 'Simpletest stopped following redirects after the first one.');
+      $this->maximumRedirects = $maximum_redirects;
     }
   }
 
@@ -390,6 +394,7 @@ class SimpleTestBrowserTestCase extends BackdropWebTestCase {
    * Tests XPath escaping.
    */
   function testXPathEscaping() {
+    // cspell:ignore O'Malley Malley
     $test_page = <<< EOF
 <html>
 <body>

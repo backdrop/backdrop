@@ -1514,6 +1514,42 @@ function user_cancel_access($account) {
 }
 
 /**
+ * Implements hook_init().
+ */
+function user_init() {
+  // The check_logged_in parameter is added to the redirect after a login. See
+  // user_backdrop_goto_alter().
+  if (!isset($_GET['check_logged_in']) || $_SERVER['REQUEST_METHOD'] !== 'GET') {
+    return;
+  }
+
+  if (user_is_logged_in()) {
+    // The login worked. Remove the parameter from the URL, so that it is not
+    // bookmarked or shared.
+    $path = request_path() === '' ? '<front>' : current_path();
+    $query = backdrop_get_query_parameters(NULL, array('q', 'check_logged_in'));
+    // Prevent backdrop_goto() from redirecting to the destination instead.
+    unset($_GET['destination']);
+    backdrop_goto($path, array('query' => $query));
+  }
+
+  // The user logged in on the previous request but is now anonymous, so the
+  // browser did not return the session cookie.
+  backdrop_set_message(t('To log in to this site, your browser must accept cookies from the domain %domain.', array('%domain' => parse_url($GLOBALS['base_url'], PHP_URL_HOST))), 'error');
+}
+
+/**
+ * Implements hook_backdrop_goto_alter().
+ */
+function user_backdrop_goto_alter(&$path, &$options, &$http_response_code) {
+  // After a login, mark the redirect so that user_init() can check that the
+  // user is still logged in on the next request.
+  if (backdrop_static('user_check_logged_in', FALSE) && empty($options['external']) && !url_is_external($path)) {
+    $options['query']['check_logged_in'] = 1;
+  }
+}
+
+/**
  * Implements hook_menu().
  */
 function user_menu() {
@@ -2366,6 +2402,11 @@ function user_login_finalize(&$edit = array()) {
   // This is called before hook_user in case one of those functions fails
   // or incorrectly does a redirect which would leave the old session in place.
   backdrop_session_regenerate();
+
+  // If this request ends in a redirect, check that the browser kept the session
+  // cookie. See user_backdrop_goto_alter() and user_init().
+  $check_login = &backdrop_static('user_check_logged_in', FALSE);
+  $check_login = TRUE;
 
   // If entity caching is enabled, clear the cache entry for the user.
   $entity_info = entity_get_info('user');

@@ -608,6 +608,49 @@ class UserLoginTestCase extends UserLoginTestBase {
   }
 
   /**
+   * Test that users are warned if their browser does not accept cookies.
+   */
+  public function testLoginWithoutCookies() {
+    $account = $this->backdropCreateUser(array());
+    $edit = array(
+      'name' => $account->name,
+      'pass' => $account->pass_raw,
+    );
+    $message = 'your browser must accept cookies';
+
+    // With cookies, there is no warning and the URL is left clean. The
+    // destination parameter in the final URL must be kept and not followed.
+    $user_path = 'user/' . $account->uid;
+    $options = array(
+      'query' => array('destination' => $user_path . '?destination=filter/tips'),
+    );
+    $this->backdropPost('user/login', $edit, t('Log in'), $options);
+    $this->assertNoText($message, 'No cookie warning is shown when cookies are accepted.');
+    $expected = url($user_path, array(
+      'absolute' => TRUE,
+      'query' => array('destination' => 'filter/tips'),
+    ));
+    $this->assertEqual($this->getUrl(), $expected, 'The login check is removed from the URL.');
+    $this->backdropGet('user/logout');
+
+    // Log in without following the redirect, then lose the session cookie.
+    $maximum_redirects = $this->maximumRedirects;
+    $this->maximumRedirects = 0;
+    $this->backdropPost('user/login', $edit, t('Log in'));
+    $location = $this->backdropGetHeader('Location');
+    $this->maximumRedirects = $maximum_redirects;
+    $this->assertTrue(strpos((string) $location, 'check_logged_in=1') !== FALSE, 'The login check is added to the redirect.');
+    $this->curlClose();
+    $this->backdropGet($location);
+    $this->assertText($message, 'A cookie warning is shown when the session cookie is not returned.');
+
+    // The warning is only shown directly after a login.
+    $this->curlClose();
+    $this->backdropGet('user/login');
+    $this->assertNoText($message, 'No cookie warning is shown on other pages.');
+  }
+
+  /**
    * Attempt to login with an unregistered username.
    */
   function testAccountNotFound() {
