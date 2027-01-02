@@ -620,10 +620,16 @@ class UserLoginTestCase extends UserLoginTestBase {
 
     // With cookies, there is no warning and the URL is left clean. The
     // destination parameter in the final URL must be kept and not followed.
-    $options = array('query' => array('destination' => 'user/' . $account->uid . '?destination=filter/tips'));
+    $user_path = 'user/' . $account->uid;
+    $options = array(
+      'query' => array('destination' => $user_path . '?destination=filter/tips'),
+    );
     $this->backdropPost('user/login', $edit, t('Log in'), $options);
     $this->assertNoText($message, 'No cookie warning is shown when cookies are accepted.');
-    $expected = url('user/' . $account->uid, array('absolute' => TRUE, 'query' => array('destination' => 'filter/tips')));
+    $expected = url($user_path, array(
+      'absolute' => TRUE,
+      'query' => array('destination' => 'filter/tips'),
+    ));
     $this->assertEqual($this->getUrl(), $expected, 'The login check is removed from the URL.');
     $this->backdropGet('user/logout');
 
