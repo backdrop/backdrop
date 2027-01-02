@@ -2397,16 +2397,16 @@ function system_update_1025() {
         'data' => array(
           'module' => 'system',
           'delta' => 'breadcrumb',
+          'uuid' => '55f542fe-0763-453b-ba3e-62677ea559e5',
         ),
-        'uuid' => '55f542fe-0763-453b-ba3e-62677ea559e5',
       ),
       'default' => array(
         'plugin' => 'system:main',
         'data' => array(
           'module' => 'system',
           'delta' => 'main',
+          'uuid' => 'default',
         ),
-        'uuid' => 'default',
       ),
     ),
   );
@@ -3944,6 +3944,28 @@ function system_update_1107() {
  */
 function system_update_1108() {
   state_set('menu_rebuild_needed', TRUE);
+}
+
+/**
+ * Fix faulty Default Administrative Layout structure for sites upgraded from Drupal 7.
+ */
+function system_update_1109() {
+  $config = config('layout.layout.admin_default');
+  if (!$config->isNew()) {
+    $changed = FALSE;
+    foreach (array('55f542fe-0763-453b-ba3e-62677ea559e5', 'default') as $id) {
+      $block = $config->get('content.' . $id);
+      if ($block && (empty($block['data']['uuid']) || isset($block['uuid']))) {
+        $block['data']['uuid'] = $id;
+        unset($block['uuid']);
+        $config->set('content.' . $id, $block);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $config->save();
+    }
+  }
 }
 
 /**
