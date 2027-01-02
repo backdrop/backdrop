@@ -2324,8 +2324,10 @@ function node_page_default() {
       $nodes = node_load_multiple($nids);
       $build = node_view_multiple($nodes);
 
-      // 'rss.xml' is a path, not a file, registered in node_menu().
-      backdrop_add_feed('rss.xml', $site_config->getTranslated('site_name') . ' ' . t('RSS'));
+      if (config_get('system.core', 'rss_xml_enabled')) {
+        // 'rss.xml' is a path, not a file, registered in node_menu().
+        backdrop_add_feed('rss.xml', $site_config->getTranslated('site_name') . ' ' . t('RSS'));
+      }
       $build['pager'] = array(
         '#theme' => 'pager',
         '#weight' => 5,
