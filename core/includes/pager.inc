@@ -154,6 +154,10 @@ function pager_get_query_parameters() {
  *   - quantity: The number of pages in the list.
  *   - fragment: An optional string for URL anchor.
  *
+ * @return string
+ *   The HTML for the pager, or an empty string if there is no pager or only
+ *   one page.
+ *
  * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
@@ -183,7 +187,6 @@ function theme_pager(array $variables) {
   // Max is the maximum page number.
   $pager_max = $pager_total[$element];
   // End of marker calculations.
-
   // Prepare for generation loop.
   $i = $pager_first;
   if ($pager_last > $pager_max) {
@@ -197,7 +200,6 @@ function theme_pager(array $variables) {
     $i = 1;
   }
   // End of generation loop preparation.
-
   $li_first = theme('pager_first', array(
     'text' => (isset($tags[0]) ? $tags[0] : t('« first')),
     'element' => $element,
@@ -226,6 +228,7 @@ function theme_pager(array $variables) {
   ));
 
   if ($pager_total[$element] > 1) {
+    $items = array();
     if ($li_first) {
       $items[] = array(
         'class' => array('pager-first'),
@@ -330,6 +333,10 @@ function theme_pager(array $variables) {
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
  *
+ * @return string
+ *   The HTML for the link to the first page, or an empty string if already on
+ *   the first page.
+ *
  * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
@@ -368,6 +375,10 @@ function theme_pager_first(array $variables) {
  *   - parameters: An associative array of query string parameters to append to
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
+ *
+ * @return string
+ *   The HTML for the link to the previous page, or an empty string if already
+ *   on the first page.
  *
  * @since 1.35.1 Added fragment property.
  *
@@ -423,6 +434,10 @@ function theme_pager_previous(array $variables) {
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
  *
+ * @return string
+ *   The HTML for the link to the next page, or an empty string if already on
+ *   the last page.
+ *
  * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
@@ -475,6 +490,10 @@ function theme_pager_next(array $variables) {
  *     the pager links.
  *   - fragment: An optional string for URL anchor.
  *
+ * @return string
+ *   The HTML for the link to the last page, or an empty string if already on
+ *   the last page.
+ *
  * @since 1.35.1 Added fragment property.
  *
  * @ingroup themeable
@@ -519,6 +538,9 @@ function theme_pager_last(array $variables) {
  *   - attributes: An associative array of HTML attributes to apply to the
  *     pager link.
  *   - fragment: An optional string for URL anchor.
+ *
+ * @return string
+ *   The HTML for the pager link.
  *
  * @since 1.35.1 Added fragment property.
  *
@@ -589,6 +611,17 @@ function theme_pager_link(array $variables) {
  *
  * Copies $old_array to $new_array and sets $new_array[$element] = $value
  * Fills in $new_array[0 .. $element - 1] = 0
+ *
+ * @param int $value
+ *   The page number to set for the pager element.
+ * @param int $element
+ *   The pager element, used as the array key for $value.
+ * @param array|null $old_array
+ *   The current page numbers, keyed by pager element. May be NULL if no pager
+ *   has been initialized.
+ *
+ * @return array
+ *   The new array of page numbers, keyed by pager element.
  */
 function pager_load_array($value, $element, $old_array) {
   $new_array = $old_array;
